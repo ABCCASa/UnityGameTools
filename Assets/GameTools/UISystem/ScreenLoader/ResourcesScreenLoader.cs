@@ -46,14 +46,7 @@ namespace GameTools.UISystem
             var pool = GetPool(screen.GetType());
             pool.Release(screen);  
         }
-
-        public void ClearPools()
-        {
-            foreach (var pool in screenPools.Values)
-            {
-                pool.Clear();
-            }
-        }
+        
         
         private float deltaTime;
         public void LateUpdate()
@@ -71,6 +64,5 @@ namespace GameTools.UISystem
         {
             //do nothing, because this loader is singleton, it is shared between multiple container
         }
-
     }
 }

@@ -26,25 +26,14 @@ namespace GameTools.LocalizationSystem.Runtime
             if (key == null) throw new ArgumentNullException(nameof(key));
             if (!supportedLanguages.Contains(language))
             {
-                Debug.LogWarning($"[{name}] Unsupported language: {language}");
-                value = default;
+                Debug.LogWarning($"[{name}] Unsupported language: {language}",this);
+                value = ValuesForNotFound(language, key);
                 return false;
             }
-            if (currentLanguage != language || runtimeLanguageDict == null)
-            {
-                currentLanguage = language;
-                runtimeLanguageDict = GetLocalizationDictionary(language);
-            }
+            LoadLanguage(language);
             if (runtimeLanguageDict.TryGetValue(key, out value)) return true;
             Debug.LogWarning($"[{name}: {language}] Key not found: {key}",this);
             return false;
-        }
-
-        protected abstract TValue ValuesForNotFound(SystemLanguage language, string key);
-        
-        private void OnEnable()
-        {
-            runtimeLanguageDict = null;
         }
         
         private Dictionary<string, TValue> GetLocalizationDictionary(SystemLanguage language)
@@ -60,6 +49,25 @@ namespace GameTools.LocalizationSystem.Runtime
             }
             return result;
         }
+
+        public void LoadLanguage(SystemLanguage language)
+        {
+            if (currentLanguage != language)
+            {
+                currentLanguage = language;
+                runtimeLanguageDict = GetLocalizationDictionary(language);
+            }
+        }
+
+
+        protected abstract TValue ValuesForNotFound(SystemLanguage language, string key);
+        
+        private void OnEnable()
+        {
+            runtimeLanguageDict = null;
+        }
+        
+       
         #endregion
         
         #region Editor
@@ -85,7 +93,6 @@ namespace GameTools.LocalizationSystem.Runtime
                     supportedLanguages.RemoveAt(i);
                 }
             }
-            
             // 检查重复的key
             HashSet<string> validKeys = new();
             for (int i = languageData.Count - 1; i >= 0; i--)

@@ -71,6 +71,7 @@ namespace GameTools.GameTask
             update = new PlayerLoopAwaitable<Update.ScriptRunBehaviourUpdate>();
             fixedUpdate = new PlayerLoopAwaitable<FixedUpdate.ScriptRunBehaviourFixedUpdate>();
             lateUpdate = new PlayerLoopAwaitable<PreLateUpdate.ScriptRunBehaviourLateUpdate>();
+            
             Application.quitting += () =>
             {
                 update.Clear();
