@@ -32,6 +32,11 @@ namespace GameTools.UISystem
         {
             root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
         }
+
+        protected override void OnAnimation(string animKey, float progress)
+        {
+            alpha = progress;
+        }
     }
     
     
@@ -61,5 +66,9 @@ namespace GameTools.UISystem
         {
             root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
         } 
+        protected override void OnAnimation(string animKey, float progress)
+        {
+            alpha = progress;
+        }
     }
 }
