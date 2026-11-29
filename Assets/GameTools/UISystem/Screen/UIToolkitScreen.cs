@@ -1,14 +1,65 @@
-﻿namespace GameTools.UISystem
+﻿using System;
+using UnityEngine;
+
+using UnityEngine.UIElements;
+
+namespace GameTools.UISystem
 {
-    public abstract class UIToolkitScreen: UIToolkitScreenBase 
+     
+    [RequireComponent(typeof(UIDocument))]
+    public abstract class UIToolkitScreen:UIScreenBase
     {
-        internal void SetOpen(float fadeTime, ScreenContainer container, string animKey=null) => SetOpen(OnOpen, fadeTime, container, animKey);
-        protected virtual void OnOpen() { }
+        [SerializeField] private UIDocument document;
+        public VisualElement root => document.rootVisualElement;
+        
+        public float alpha
+        {
+            get =>root.style.opacity.value;
+            set => root.style.opacity=value;
+        }
+        
+        private protected override void SetInteractable(bool value)
+        {
+            root.SetEnabled(value);
+        }
+
+        private protected override void SetOrder(int order)
+        {
+            document.sortingOrder = order;
+        }
+        
+        private protected override void SetActive(bool value)
+        {
+            root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+        }
     }
     
-    public abstract class UIToolkitScreen<TParam>: UIToolkitScreenBase 
+    
+    [RequireComponent(typeof(UIDocument))]
+    public abstract class UIToolkitScreen<TParam>: UIScreenBase<TParam>
     {
-        internal void SetOpen(TParam param, float fadeTime, ScreenContainer container, string animKey=null) => SetOpen(() => OnOpen(param), fadeTime, container, animKey);
-        protected abstract void OnOpen(TParam param);
+        [SerializeField] private UIDocument document;
+        public VisualElement root => document.rootVisualElement;
+        
+        public float alpha
+        {
+            get =>root.style.opacity.value;
+            set => root.style.opacity=value;
+        }
+        
+        private protected override void SetInteractable(bool value)
+        {
+            root.SetEnabled(value);
+        }
+
+        private protected override void SetOrder(int order)
+        {
+            document.sortingOrder = order;
+        }
+        
+        private protected override void SetActive(bool value)
+        {
+            root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+        } 
     }
 }

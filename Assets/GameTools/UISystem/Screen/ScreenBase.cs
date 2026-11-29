@@ -61,6 +61,7 @@ namespace GameTools.UISystem
         protected virtual void OnPause() { }
         protected virtual void OnResume() { }
         protected virtual void OnDispose() { }
+        
 
         public void CompleteAnimation()
         {
@@ -79,7 +80,7 @@ namespace GameTools.UISystem
             state = ScreenState.Close;
             selfInteractable = false;
             globalInteractable = false;
-            gameObject.SetActive(false);
+            SetActive(false);
             SafeCall(OnBeforeInit);
             SafeCall(OnInit);
         }
@@ -103,7 +104,7 @@ namespace GameTools.UISystem
             if (state != ScreenState.Close) throw new InvalidOperationException("cannot open screen when state is not close");
             int version = stateVersion.nextVersion;
             state = ScreenState.Open;
-            gameObject.SetActive(true);
+            SetActive(true);
             parentContainer = container; 
             SafeCall(onOpen);
             if (stateVersion.version != version) return; 
@@ -129,13 +130,13 @@ namespace GameTools.UISystem
                     (progress) => OnAnimation(animKey, progress),
                     () =>
                     {
-                        gameObject.SetActive(false);
+                       SetActive(false);
                         callback?.Invoke(); 
                     });
             } 
             else
             {
-                gameObject.SetActive(false);
+                SetActive(false);
                 SafeCall(callback);
             }
         }
@@ -153,7 +154,7 @@ namespace GameTools.UISystem
                 (progress) => OnAnimation(animKey, progress),
                 () =>
                 {
-                    gameObject.SetActive(false);
+                    SetActive(false);
                     callback?.Invoke(); 
                 });
         }
@@ -164,7 +165,7 @@ namespace GameTools.UISystem
             if (state != ScreenState.Pause) throw new InvalidOperationException("cannot resume screen when state is not pause");
             int version = stateVersion.nextVersion;
             state = ScreenState.Open;
-            gameObject.SetActive(true);
+            SetActive(true);
             SafeCall(OnResume);
             if(stateVersion.version != version) return; 
             animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, true, 
@@ -181,6 +182,7 @@ namespace GameTools.UISystem
         protected abstract void OnAnimation(string animKey, float progress);
         private protected abstract void SetInteractable(bool value);
         private protected abstract void SetOrder(int order);
+        private protected abstract void SetActive(bool value);
         
         void IContainerItem.UpdateInteractable(ref bool value)
         {
@@ -196,12 +198,12 @@ namespace GameTools.UISystem
         }
 
         #region 访问Container
-        public T OpenScreen<T>(float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where T : UGUIScreen
+        public T OpenScreen<T>(float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where T : UIScreenBase
         {
             return parentContainer.Open<T>(fadeTime, animKey, addAbove, relative?this:null);
         }
         
-        public TScreen OpenScreen<TScreen, TParam>(TParam param, float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where TScreen : UGUIScreen<TParam>
+        public TScreen OpenScreen<TScreen, TParam>(TParam param, float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where TScreen : UIScreenBase<TParam>
         {
             return parentContainer.Open<TScreen, TParam>(param, fadeTime, animKey, addAbove, relative?this:null);
         }
