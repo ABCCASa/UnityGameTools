@@ -46,12 +46,12 @@ namespace GameTools.UISystem
             }
         }
 
-        public TScreen Open<TScreen>(float fadeTime = -1, string animKey = null, bool addAbove = true, ScreenBase relative = null) where TScreen : UIScreenBase
+        public TScreen Open<TScreen>(float fadeTime = -1, string animKey = null, bool addAbove = true, ScreenBase relative = null) where TScreen : UIScreen
         {
             return OpenBase<TScreen>(screen => screen.SetOpen(fadeTime, this, animKey), addAbove, relative);
         }
 
-        public TScreen Open<TScreen, TParam>(TParam param, float fadeTime = -1, string animKey = null, bool addAbove = true, ScreenBase relative = null) where TScreen : UIScreenBase<TParam>
+        public TScreen Open<TScreen, TParam>(TParam param, float fadeTime = -1, string animKey = null, bool addAbove = true, ScreenBase relative = null) where TScreen : UIScreen<TParam>
         {
             return OpenBase<TScreen>(screen => screen.SetOpen(param, fadeTime, this, animKey), addAbove, relative);
         }

@@ -198,12 +198,12 @@ namespace GameTools.UISystem
         }
 
         #region 访问Container
-        public T OpenScreen<T>(float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where T : UIScreenBase
+        public T OpenScreen<T>(float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where T : UIScreen
         {
             return parentContainer.Open<T>(fadeTime, animKey, addAbove, relative?this:null);
         }
         
-        public TScreen OpenScreen<TScreen, TParam>(TParam param, float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where TScreen : UIScreenBase<TParam>
+        public TScreen OpenScreen<TScreen, TParam>(TParam param, float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where TScreen : UIScreen<TParam>
         {
             return parentContainer.Open<TScreen, TParam>(param, fadeTime, animKey, addAbove, relative?this:null);
         }

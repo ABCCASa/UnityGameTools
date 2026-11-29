@@ -7,7 +7,7 @@ namespace GameTools.UISystem
 {
      
     [RequireComponent(typeof(UIDocument))]
-    public abstract class UIToolkitScreen:UIScreenBase
+    public abstract class UIToolkitScreen:UIScreen
     {
         [SerializeField] private UIDocument document;
         public VisualElement root => document.rootVisualElement;
@@ -36,7 +36,7 @@ namespace GameTools.UISystem
     
     
     [RequireComponent(typeof(UIDocument))]
-    public abstract class UIToolkitScreen<TParam>: UIScreenBase<TParam>
+    public abstract class UIToolkitScreen<TParam>: UIScreen<TParam>
     {
         [SerializeField] private UIDocument document;
         public VisualElement root => document.rootVisualElement;

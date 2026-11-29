@@ -12,7 +12,7 @@ namespace GameTools.UISystem
     }
 
 
-    public abstract class UGUIScreen:UIScreenBase, IBind
+    public abstract class UGUIScreen:UIScreen, IBind
     {
         [SerializeField] private Canvas canvas;
         [SerializeField] private CanvasGroup canvasGroup;
@@ -83,7 +83,7 @@ namespace GameTools.UISystem
     }
     
     
-    public abstract class UGUIScreen<TParam>: UIScreenBase<TParam>, IBind
+    public abstract class UGUIScreen<TParam>: UIScreen<TParam>, IBind
     {
         [SerializeField] private Canvas canvas;
         [SerializeField] private CanvasGroup canvasGroup;
