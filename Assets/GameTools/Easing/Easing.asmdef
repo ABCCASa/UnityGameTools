@@ -1,0 +1,16 @@
+{
+    "name": "Tween",
+    "rootNamespace": "",
+    "references": [
+        "GUID:62c740c2a621f734b8f286290992319c"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
