@@ -1,5 +1,4 @@
 using GameTools.Encryption;
-using System.Diagnostics;
 using System.IO;
 using Unity.Serialization.Json;
 using UnityEngine;
@@ -18,7 +17,7 @@ namespace GameTools.SaveSystem
         {
             string playerDataPath = root;
             if (!Directory.Exists(playerDataPath)) Directory.CreateDirectory(playerDataPath);
-            Process.Start("explorer.exe", playerDataPath.Replace("/", "\\"));
+            EditorUtility.RevealInFinder(playerDataPath);
         }
 #endif
  

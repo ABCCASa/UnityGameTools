@@ -13,7 +13,7 @@ Use non-empty relative paths without leading or trailing separators, empty segme
 
 Windows reserved device names such as `NUL.txt` and `CON.txt.c` are rejected in any path segment on all platforms.
 
-In the Windows Unity Editor, use **Tools > Open PlayerData Folder** to open the save directory.
+In the Unity Editor on Windows or macOS, use **Tools > Open PlayerData Folder** to find the save directory in File Explorer or Finder.
 
 ## Save and load text
 
