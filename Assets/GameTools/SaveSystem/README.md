@@ -11,6 +11,8 @@ Application.persistentDataPath/PlayerData/
 
 Use non-empty relative paths without leading or trailing separators, empty segments, or `.` / `..` segments. Both `/` and `\` are accepted as separators.
 
+Windows reserved device names such as `NUL.txt` and `CON.txt.c` are rejected in any path segment on all platforms.
+
 In the Windows Unity Editor, use **Tools > Open PlayerData Folder** to open the save directory.
 
 ## Save and load text
