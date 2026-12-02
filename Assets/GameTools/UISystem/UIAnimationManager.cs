@@ -8,7 +8,6 @@ namespace GameTools.UISystem
     internal interface IAnimationHandler
     {
         public bool isComplete { get; }
-        public void AddCallBack(Action onComplete);
         public void SpeedUpAnimation(float fadeTime);
         public void CompleteAnimation();
     }
