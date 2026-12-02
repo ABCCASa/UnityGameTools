@@ -45,7 +45,6 @@ namespace GameTools.UISystem
                     int index = IndexOf(relative);
                     screenList.Insert(addAbove ? index + 1 : index, runtimeScreen);
                 }
-
                 openAction.Invoke(screen);
                 LayerManager.UpdateInteractable();
                 LayerManager.UpdateOrder();
@@ -86,8 +85,9 @@ namespace GameTools.UISystem
                 if (runtimeScreen == null) throw new ArgumentException($"{screen} is not include in this Group");
                 if (state == ContainerState.Active)
                 {
+                    if (screen.state != ScreenState.Open) throw new InvalidOperationException("cannot pause screen when state is not open");
+                    runtimeScreen.isSelfPause = true;
                     screen.SetPause(fadeTime, animKey, LayerManager.UpdateInteractable);
-                    runtimeScreen.isSelfPause = screen.state == ScreenState.Pause;
                 }
                 else
                 {
@@ -106,7 +106,6 @@ namespace GameTools.UISystem
                 if (state == ContainerState.Active)
                 {
                     screen.SetResume(fadeTime, animKey);
-                    runtimeScreen.isSelfPause = screen.state == ScreenState.Pause;
                     LayerManager.UpdateInteractable();
                     LayerManager.UpdateOrder();
                 }
@@ -159,8 +158,13 @@ namespace GameTools.UISystem
                 if (screenList.Count == 0) return;
                 for (int i = screenList.Count - 1; i >= 0; i--)
                 {
-                    ScreenBase screen = screenList[i].screen;
-                    if (screen.state == ScreenState.Open) screen.SetPause(callback: LayerManager.UpdateInteractable);
+                    RuntimeScreen runtimeScreen = screenList[i];
+                    ScreenBase screen = runtimeScreen.screen;
+                    if (screen.state == ScreenState.Open)
+                    {
+                        runtimeScreen.isSelfPause = false;
+                        screen.SetPause(callback: LayerManager.UpdateInteractable);
+                    }
                     else if (screen.isFade) screen.CompleteAnimation();
                 }
             }
