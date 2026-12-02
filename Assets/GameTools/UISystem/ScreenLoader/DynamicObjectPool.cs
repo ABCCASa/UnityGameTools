@@ -51,7 +51,6 @@ namespace GameTools.UISystem
 
         public T Get()
         {
-            CountActive++;
             T obj;
             if (m_List.Count == 0)
             {
@@ -64,12 +63,12 @@ namespace GameTools.UISystem
                 m_List.RemoveAt(index);
             }
             m_ActionOnGet?.Invoke(obj);
+            CountActive++;
             return obj;
         }
 
         public void Release(T element)
         {
-            CountActive--;
             if (m_CollectionCheck && m_List.Count > 0)
             {
                 for (int index = 0; index < m_List.Count; ++index)
@@ -77,6 +76,7 @@ namespace GameTools.UISystem
                     if (ReferenceEquals(element, (object)m_List[index])) throw new InvalidOperationException("Trying to release an object that has already been released to the pool.");
                 }
             }
+            CountActive--;
             m_ActionOnRelease?.Invoke(element);
             if (CountInactive < retainedCount || baseReleaseDelay > 0) m_List.Add(element);
             else

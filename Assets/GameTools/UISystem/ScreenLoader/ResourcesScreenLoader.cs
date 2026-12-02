@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace GameTools.UISystem
 {
-    public class ResourcesScreenLoader: MonoLazySingleton<ResourcesScreenLoader>, IScreenLoader
+    public sealed class ResourcesScreenLoader: MonoLazySingleton<ResourcesScreenLoader>, IScreenLoader
     {
         private readonly Dictionary<Type, DynamicObjectPool<ScreenBase>> screenPools = new(64);
         private DynamicObjectPool<ScreenBase> GetPool(Type type)
@@ -49,14 +49,17 @@ namespace GameTools.UISystem
         
         
         private float deltaTime;
+        
+        private readonly List<DynamicObjectPool<ScreenBase>> poolsToUpdate = new(64);
         public void LateUpdate()
         {
             deltaTime += Time.unscaledDeltaTime;
             if (Time.frameCount % 30 != 0) return; // 减少更新次数
-            foreach (var pool in screenPools.Values)
-            {
-                pool.Update(deltaTime);
-            }
+            
+            poolsToUpdate.Clear();
+            poolsToUpdate.AddRange(screenPools.Values);
+            foreach (var pool in poolsToUpdate)  pool.Update(deltaTime);
+            
             deltaTime = 0;
         }
 
