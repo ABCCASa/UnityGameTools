@@ -9,7 +9,7 @@ namespace GameTools.UISystem
         public void CheckNotEntered(string errorMessage =  null)
         {
             if (!entered) return;
-            if (errorMessage != null) errorMessage = defaultErrorMessage;
+            if (errorMessage == null) errorMessage = defaultErrorMessage;
             throw new InvalidOperationException(errorMessage);
         }
 
