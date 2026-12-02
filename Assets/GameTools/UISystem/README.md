@@ -224,9 +224,9 @@ While the container is inactive, `Pause()` and `Resume()` update whether an indi
 
 `OnAnimation()` receives progress from `0` to `1` when opening or resuming, and from `1` to `0` when closing or pausing. Use `animKey` to choose an animation in your screen implementation.
 
-Use `OnAnimation()` to update visuals. Schedule screen state changes to run after the callback returns.
+Use `OnAnimation()` for visual updates. Avoid changing screen state, calling `CloseAll()`, or removing a container inside this callback. Trigger navigation and container cleanup from a controller or input handler after the transition.
 
-`fadeTime` is in seconds; its default value of `-1` completes the transition immediately. Animations continue when `Time.timeScale` is zero. Call `mainUI.CompleteAnimations()` to finish all current transitions, or `screen.CompleteAnimation()` for one screen. Starting a new state transition completes the previous animation first; it does not reverse smoothly from its current progress.
+`fadeTime` is in seconds; its default value of `-1` completes the transition immediately. Animations continue when `Time.timeScale` is zero. Call `mainUI.CompleteAnimations()` to finish all current transitions, or `screen.CompleteAnimation()` for one screen. A valid state change cancels the previous animation and skips its completion callback. The new animation starts at its own starting progress.
 
 Set `blockInput` to `true` for dialogs that should prevent interaction with lower screens while open or transitioning. The screen itself becomes interactable after opening or resuming finishes and stops being interactable when closing or pausing starts. The base class sets `CanvasGroup.interactable`; configure raycast blocking separately in your UI components.
 

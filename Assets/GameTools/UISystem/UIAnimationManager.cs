@@ -10,6 +10,7 @@ namespace GameTools.UISystem
         public bool isComplete { get; }
         public void SpeedUpAnimation(float fadeTime);
         public void CompleteAnimation();
+        public void CancelAnimation();
     }
 
     internal class UIAnimationManager : MonoLazySingleton<UIAnimationManager>
@@ -47,13 +48,6 @@ namespace GameTools.UISystem
                 return null;
             }
 
-            public void AddCallBack(Action onComplete)
-            {
-                if (onComplete == null) return;
-                onComplete = SafeCall(onComplete);
-                if (isComplete) onComplete?.Invoke();
-                else this.onComplete += onComplete;
-            }
 
             public void SpeedUpAnimation(float fadeTime)
             {
@@ -72,6 +66,12 @@ namespace GameTools.UISystem
                 isComplete = true;
                 animation?.Invoke(forward ? 1 : 0);
                 onComplete?.Invoke();
+            }
+
+            public void CancelAnimation()
+            {
+                if(isComplete) return;
+                isComplete = true;
             }
 
             public void Update(float deltaTime)
