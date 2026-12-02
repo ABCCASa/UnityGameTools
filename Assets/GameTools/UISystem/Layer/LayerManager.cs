@@ -153,7 +153,15 @@ namespace GameTools.UISystem
             int order = 0;
             foreach (var item in layers)
             {
-                item.container.UpdateOrder(ref order);
+                try
+                {
+                    item.container.UpdateOrder(ref order);
+                }
+                catch (Exception e)
+                {
+                   Debug.LogException(e);
+                }
+                
             }
             orderDirty = false;
         }
@@ -163,7 +171,14 @@ namespace GameTools.UISystem
             bool interactable = true;
             for (int i = layers.Count - 1; i >= 0; i--)
             {
-                layers[i].container.UpdateInteractable(ref interactable);
+                try
+                {
+                    layers[i].container.UpdateInteractable(ref interactable);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
             }
             interactableDirty = false;
         }
