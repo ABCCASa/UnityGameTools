@@ -5,20 +5,26 @@ using UnityEngine;
 
 namespace GameTools.UISystem
 {
+
+   
+
     internal interface IAnimationHandler
     {
         public bool isComplete { get; }
         public void SpeedUpAnimation(float fadeTime);
         public void CompleteAnimation();
         public void CancelAnimation();
+        public void StartAnimation();
     }
 
     internal class UIAnimationManager : MonoLazySingleton<UIAnimationManager>
     {
+        private enum AnimationState { Init, Playing, Complete }
         private class AnimationHandler : IAnimationHandler
         {
+            public AnimationState state { get; private set; } =  AnimationState.Init;
+            public bool isComplete => state == AnimationState.Complete;
             private const float MinTime = 1 / 120f;
-            public bool isComplete { get; private set; }
             private readonly bool forward;
             private float fadeTime;
             private float progress;
@@ -26,64 +32,63 @@ namespace GameTools.UISystem
             private readonly Action<float> animation;
             private Action onComplete;
 
-            private AnimationHandler(float fadeTime, bool forward, Action<float> animation, Action onComplete)
+            public AnimationHandler(float fadeTime, bool forward, Action<float> animation, Action onComplete)
             {
-                isComplete = false;
+                this.onComplete = SafeCall(onComplete);
+                this.animation = SafeCall(animation);
                 this.forward = forward;
                 this.fadeTime = fadeTime;
                 progress = 0;
-                this.animation = animation;
-                this.onComplete = onComplete;
-                animation?.Invoke(forward ? 0 : 1);
-                lastUpdateFrame = Time.frameCount; 
+                
             }
 
-            public static AnimationHandler Create(float fadeTime, bool forward, Action<float> animation, Action onComplete)
+            
+            private void OnComplete()
             {
-                onComplete = SafeCall(onComplete);
-                animation = SafeCall(animation);
-                if (fadeTime > MinTime) return new AnimationHandler(fadeTime, forward, animation, onComplete);
+                state = AnimationState.Complete;
                 animation?.Invoke(forward ? 1 : 0);
                 onComplete?.Invoke();
-                return null;
+            }
+            
+            public void StartAnimation()
+            {
+                if (state != AnimationState.Init) return;
+                if (fadeTime <= MinTime) OnComplete();
+                else
+                {
+                    state = AnimationState.Playing;
+                    lastUpdateFrame = Time.frameCount; 
+                    animation?.Invoke(forward ? 0 : 1);
+                }
             }
 
 
             public void SpeedUpAnimation(float fadeTime)
             {
-                if (isComplete) return;
-                if (fadeTime <= MinTime)
-                {
-                    CompleteAnimation();
-                    return;
-                }
+                if (state == AnimationState.Complete) return;
                 if (fadeTime < this.fadeTime) this.fadeTime = fadeTime;
+                if (state == AnimationState.Playing && fadeTime <= MinTime) OnComplete();
             }
 
             public void CompleteAnimation()
             {
-                if (isComplete) return;
-                isComplete = true;
-                animation?.Invoke(forward ? 1 : 0);
-                onComplete?.Invoke();
+                if (state == AnimationState.Init)fadeTime = -1;
+                else if (state == AnimationState.Playing) OnComplete();
             }
 
             public void CancelAnimation()
             {
-                if(isComplete) return;
-                isComplete = true;
+                state = AnimationState.Complete;
             }
 
             public void Update(float deltaTime)
             {
-                if (isComplete) return;
+                if (state != AnimationState.Playing) return;
                 if (lastUpdateFrame == Time.frameCount) return;
                 progress += deltaTime / fadeTime;
                 if (progress >= 1)
                 {
-                    isComplete = true;
-                    animation?.Invoke(forward ? 1 : 0);
-                    onComplete?.Invoke();
+                    OnComplete();
                 }
                 else
                 {
@@ -128,8 +133,8 @@ namespace GameTools.UISystem
         private readonly List<AnimationHandler> handlerList = new();
         public IAnimationHandler RegisterAnimation(float fadeTime, bool forward, Action<float> animation, Action onComplete = null)
         {
-            var handler = AnimationHandler.Create(fadeTime, forward, animation, onComplete);
-            if (handler != null)  handlerList.Add(handler);  
+            var handler = new AnimationHandler(fadeTime, forward, animation, onComplete);
+            handlerList.Add(handler);  
             return handler;
         }
 
@@ -141,16 +146,8 @@ namespace GameTools.UISystem
                 for (int i = handlerList.Count - 1; i >= 0; i--)
                 {
                     var handler = handlerList[i];
-                    if (handler.isComplete)
-                    {
-                        handlerList.RemoveAt(i);
-                        continue;
-                    }
-                    handler.Update(Time.unscaledDeltaTime);
-                    if (handler.isComplete)
-                    {
-                        handlerList.RemoveAt(i);
-                    }
+                    if (handler.state == AnimationState.Playing) handler.Update(Time.unscaledDeltaTime);
+                    if(handler.state == AnimationState.Complete) handlerList.RemoveAt(i);
                 }
             }
         }

@@ -73,7 +73,6 @@ namespace GameTools.UISystem
             animationHandler?.SpeedUpAnimation(fadeTime);
         }
 
-
         private void CancelAnimation()
         {
             animationHandler?.CancelAnimation();
@@ -86,19 +85,19 @@ namespace GameTools.UISystem
             selfInteractable = false;
             globalInteractable = false;
             SetActive(false);
-            SafeCall(OnBeforeInit);
             SafeCall(OnInit);
+            SafeCall(OnBind);
         }
 
-        private protected virtual void OnBeforeInit() {  }
-        private protected virtual void OnBeforeDispose() { }
+        private protected virtual void OnBind() {  }
+        private protected virtual void OnUnbind() { }
 
         internal void SetDispose()
         {
             if (state != ScreenState.Close) throw new InvalidOperationException("cannot dispose a screen when state is not close");
             if(isFade) throw new InvalidOperationException("cannot dispose a screen when state is not close");
             state = ScreenState.Dispose;
-            SafeCall(OnBeforeDispose);
+            SafeCall(OnUnbind);
             SafeCall(OnDispose);
             Destroy(gameObject);
         }
@@ -111,15 +110,16 @@ namespace GameTools.UISystem
             state = ScreenState.Open;
             SetActive(true);
             parentContainer = container; 
-            SafeCall(onOpen);
-            if (stateVersion.version != version) return; 
+            
             animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, true, 
                 (progress) => OnAnimation(animKey, progress),
                 () =>
                 {
                     if (stateVersion.version != version) return;
                     selfInteractable = true;
-                });
+                }); 
+            SafeCall(onOpen);
+            animationHandler?.StartAnimation(); 
         }
         
         internal void SetClose(float fadeTime = -1, string animKey = null, Action callback = null)
@@ -127,28 +127,22 @@ namespace GameTools.UISystem
             if (state != ScreenState.Open && state != ScreenState.Pause) throw new InvalidOperationException("cannot close screen when state is close");
             CancelAnimation();
             int version = stateVersion.nextVersion;
-            ScreenState previousState = state;
+ 
+            if (state != ScreenState.Open) fadeTime = -1;
+
             state = ScreenState.Close;
             selfInteractable = false;
+            animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, false, 
+                (progress) => OnAnimation(animKey, progress),
+                () =>
+                {
+                    if (stateVersion.version != version) return;
+                    SetActive(false);
+                    callback?.Invoke(); 
+                });
             SafeCall(OnClose);
             parentContainer = null;
-            if (stateVersion.version != version) return;
-            if (previousState == ScreenState.Open)
-            {
-                animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, false, 
-                    (progress) => OnAnimation(animKey, progress),
-                    () =>
-                    {
-                        if (stateVersion.version != version) return;
-                       SetActive(false);
-                        callback?.Invoke(); 
-                    });
-            } 
-            else
-            {
-                SetActive(false);
-                SafeCall(callback);
-            }
+            animationHandler.StartAnimation();
         }
 
         internal void SetPause(float fadeTime = -1, string animKey = null, Action callback = null)
@@ -158,8 +152,6 @@ namespace GameTools.UISystem
             int version = stateVersion.nextVersion;
             state = ScreenState.Pause;
             selfInteractable = false;
-            SafeCall(OnPause);
-            if(stateVersion.version != version) return; 
             animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, false, 
                 (progress) => OnAnimation(animKey, progress),
                 () =>
@@ -168,6 +160,8 @@ namespace GameTools.UISystem
                     SetActive(false);
                     callback?.Invoke(); 
                 });
+            SafeCall(OnPause);
+            animationHandler?.StartAnimation();
         }
 
         internal void SetResume(float fadeTime = -1, string animKey = null)
@@ -177,8 +171,6 @@ namespace GameTools.UISystem
             int version = stateVersion.nextVersion;
             state = ScreenState.Open;
             SetActive(true);
-            SafeCall(OnResume);
-            if(stateVersion.version != version) return; 
             animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, true, 
                 (progress) => OnAnimation(animKey, progress),
                 () =>
@@ -186,6 +178,8 @@ namespace GameTools.UISystem
                     if (stateVersion.version != version) return;
                     selfInteractable = true;
                 });
+            SafeCall(OnResume);
+            animationHandler?.StartAnimation();
         }
      
         private void SafeCall(Action action)

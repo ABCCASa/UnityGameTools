@@ -56,9 +56,8 @@ namespace GameTools.UISystem
         T IBind.Find<T>(string path, bool throwOnNotFound) => Find<T>(path, throwOnNotFound);
         protected virtual bool useAutoBind => true;
         private Action bindAction, unbindAction;
-        private protected override void OnBeforeDispose() => unbindAction?.Invoke();
-
-        private protected override void OnBeforeInit()
+        private protected override void OnUnbind() => unbindAction?.Invoke();
+        private protected override void OnBind()
         {
             if (useAutoBind)
             {
@@ -66,9 +65,6 @@ namespace GameTools.UISystem
                 bindAction?.Invoke();
             }
         }
-
-       
-
         #endregion
     }
 
@@ -98,12 +94,12 @@ namespace GameTools.UISystem
         protected virtual bool useAutoBind => true;
         private Action bindAction, unbindAction;
 
-        private protected override void OnBeforeDispose()
+        private protected override void OnUnbind()
         {
             unbindAction?.Invoke();
         }
 
-        private protected override void OnBeforeInit()
+        private protected override void OnBind()
         {
             if (useAutoBind)
             {
