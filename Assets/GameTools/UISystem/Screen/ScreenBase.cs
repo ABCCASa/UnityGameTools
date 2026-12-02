@@ -16,7 +16,7 @@ namespace GameTools.UISystem
     public abstract class ScreenBase: MonoBehaviour, IContainerItem
     {
         internal ScreenBase() { }
-        private ScreenContainer parentContainer;
+        private ListContainer parentContainer;
         private bool _globalInteractable, _selfInteractable;
         private bool globalInteractable
         {
@@ -98,7 +98,7 @@ namespace GameTools.UISystem
             Destroy(gameObject);
         }
 
-        private protected void SetOpen(Action onOpen, float fadeTime, ScreenContainer container, string animKey = null)
+        private protected void SetOpen(Action onOpen, float fadeTime, ListContainer container, string animKey = null)
         {
             CompleteAnimation();
             if (state != ScreenState.Close) throw new InvalidOperationException("cannot open screen when state is not close");

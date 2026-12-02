@@ -4,19 +4,25 @@ using UnityEngine.Assertions;
 
 namespace GameTools.UISystem
 {
-    public class ScreenContainer: ContainerBase
+    public class ListContainer : ContainerBase
     {
         private class RuntimeScreen
         {
             public readonly ScreenBase screen;
             public bool isSelfPause;
-            public RuntimeScreen(ScreenBase screen) { this.screen = screen; }
+
+            public RuntimeScreen(ScreenBase screen)
+            {
+                this.screen = screen;
+            }
         }
+
         private List<RuntimeScreen> screenList = new();
         public override int count => screenList.Count;
         private RuntimeScreen GetRuntimeScreen(ScreenBase screen) => screenList.Find(item => item.screen == screen);
         private bool Contains(ScreenBase screen) => screenList.Exists(item => item.screen == screen);
         private int IndexOf(ScreenBase screen) => screenList.FindIndex(item => item.screen == screen);
+
         private TScreen OpenBase<TScreen>(Action<TScreen> openAction, bool addAbove, ScreenBase relative) where TScreen : ScreenBase
         {
             using (reentrancyGuard.Enter())
@@ -39,6 +45,7 @@ namespace GameTools.UISystem
                     int index = IndexOf(relative);
                     screenList.Insert(addAbove ? index + 1 : index, runtimeScreen);
                 }
+
                 openAction.Invoke(screen);
                 LayerManager.UpdateInteractable();
                 LayerManager.UpdateOrder();
@@ -55,7 +62,7 @@ namespace GameTools.UISystem
         {
             return OpenBase<TScreen>(screen => screen.SetOpen(param, fadeTime, this, animKey), addAbove, relative);
         }
-        
+
         public void Close(ScreenBase screen, float fadeTime = -1f, string animKey = null)
         {
             using (reentrancyGuard.Enter())
@@ -77,9 +84,16 @@ namespace GameTools.UISystem
             {
                 RuntimeScreen runtimeScreen = GetRuntimeScreen(screen);
                 if (runtimeScreen == null) throw new ArgumentException($"{screen} is not include in this Group");
-                if (state == ContainerState.Active) screen.SetPause(fadeTime, animKey, LayerManager.UpdateInteractable);
-                else if (runtimeScreen.isSelfPause) throw new InvalidOperationException("cannot pause screen when state is not open");
-                runtimeScreen.isSelfPause = true;
+                if (state == ContainerState.Active)
+                {
+                    screen.SetPause(fadeTime, animKey, LayerManager.UpdateInteractable);
+                    runtimeScreen.isSelfPause = screen.state == ScreenState.Pause;
+                }
+                else
+                {
+                    if (runtimeScreen.isSelfPause) throw new InvalidOperationException("cannot pause screen when state is not open");
+                    runtimeScreen.isSelfPause = true;
+                }
             }
         }
 
@@ -92,11 +106,15 @@ namespace GameTools.UISystem
                 if (state == ContainerState.Active)
                 {
                     screen.SetResume(fadeTime, animKey);
+                    runtimeScreen.isSelfPause = screen.state == ScreenState.Pause;
                     LayerManager.UpdateInteractable();
                     LayerManager.UpdateOrder();
                 }
-                else if (!runtimeScreen.isSelfPause) throw new InvalidOperationException("cannot resume screen when state is not pause");
-                runtimeScreen.isSelfPause = false;
+                else
+                {
+                    if (!runtimeScreen.isSelfPause) throw new InvalidOperationException("cannot resume screen when state is not pause");
+                    runtimeScreen.isSelfPause = false;
+                }
             }
         }
 
@@ -116,6 +134,7 @@ namespace GameTools.UISystem
                     if (relative.state == ScreenState.Close) throw new Exception($"{relative} is already close, cannot use as relative screen");
                     if (!Contains(relative)) throw new ArgumentException($"{relative} is not include in this Group");
                 }
+
                 screenList.Remove(runtimeTarget);
                 if (relative == null)
                 {
@@ -127,16 +146,17 @@ namespace GameTools.UISystem
                     int index = IndexOf(relative);
                     screenList.Insert(addAbove ? index + 1 : index, runtimeTarget);
                 }
+
                 LayerManager.UpdateInteractable();
                 LayerManager.UpdateOrder();
             }
         }
-        
+
         private protected override void OnInActive()
         {
             using (LayerManager.GetDelayScope())
             {
-                if(screenList.Count == 0) return;
+                if (screenList.Count == 0) return;
                 for (int i = screenList.Count - 1; i >= 0; i--)
                 {
                     ScreenBase screen = screenList[i].screen;
@@ -145,10 +165,10 @@ namespace GameTools.UISystem
                 }
             }
         }
-        
+
         private protected override void OnActive()
         {
-            if(screenList.Count == 0) return;
+            if (screenList.Count == 0) return;
             for (int i = screenList.Count - 1; i >= 0; i--)
             {
                 RuntimeScreen runtimeScreen = screenList[i];
@@ -157,15 +177,16 @@ namespace GameTools.UISystem
                 if (runtimeScreen.isSelfPause) continue;
                 screen.SetResume();
             }
+
             LayerManager.UpdateInteractable();
             LayerManager.UpdateOrder();
         }
-        
+
         private void OnCloseAll(float fadeTime = -1f, string animKey = null)
         {
             using (LayerManager.GetDelayScope())
             {
-                if(screenList.Count == 0) return;
+                if (screenList.Count == 0) return;
                 for (int i = screenList.Count - 1; i >= 0; i--)
                 {
                     var runtimeScreen = screenList[i];
@@ -186,7 +207,7 @@ namespace GameTools.UISystem
                 }
             }
         }
-        
+
         public void CloseAll(float fadeTime = -1f, string animKey = null)
         {
             using (reentrancyGuard.Enter())

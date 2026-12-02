@@ -11,7 +11,7 @@ namespace GameTools.SceneSystem
 {
     public class SceneSystem : MonoLazySingleton<SceneSystem>
     {
-        private static ScreenContainer container = LayerManager.AddContainer<ScreenContainer>(1000);
+        private static ListContainer container = LayerManager.AddContainer<ListContainer>(1000);
         public static bool isBusy { get; private set; } = false;
         public static event Action onSceneLoaded, onSceneUnloaded;
 

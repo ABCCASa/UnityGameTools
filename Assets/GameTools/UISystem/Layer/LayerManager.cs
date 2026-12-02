@@ -83,7 +83,7 @@ namespace GameTools.UISystem
         }
 
 
-        public static void ChangeOrder(ScreenContainer container, int newOrder)
+        public static void ChangeOrder(ContainerBase container, int newOrder)
         {
             if (container == null) throw new ArgumentNullException(nameof(container));
             int oldIndex = layers.FindIndex((l) => l.container == container);

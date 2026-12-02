@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine.Assertions;
 
 namespace GameTools.UISystem
 {
@@ -12,7 +13,7 @@ namespace GameTools.UISystem
         public abstract int count { get; }
         internal void Initialize(IScreenLoader screenLoader = null)
         {
-            if (state != ContainerState.Init) throw new InvalidOperationException();
+            Assert.IsTrue(state == ContainerState.Init, "init model multiple time");
             state = ContainerState.Active;
             this.screenLoader = screenLoader ?? ResourcesScreenLoader.Instance;
         }
