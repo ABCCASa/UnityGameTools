@@ -4,15 +4,18 @@ namespace GameTools.UISystem
 {
     internal class ReentrancyGuard
     {
+        private static string defaultErrorMessage = "Reentrant call detected.";
         public bool entered { get; private set; }
-        public void CheckNotEntered()
+        public void CheckNotEntered(string errorMessage =  null)
         {
-            if (entered) throw new InvalidOperationException("Reentrant call detected.");
+            if (!entered) return;
+            if (errorMessage != null) errorMessage = defaultErrorMessage;
+            throw new InvalidOperationException(errorMessage);
         }
 
-        public IDisposable Enter()
+        public IDisposable Enter(string errorMessage = null)
         {
-            CheckNotEntered();
+            CheckNotEntered(errorMessage);
             entered = true;
             return new Scope(this);
         }
