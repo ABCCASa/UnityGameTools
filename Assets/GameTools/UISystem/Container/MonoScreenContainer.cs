@@ -7,9 +7,9 @@ namespace GameTools.UISystem
         [SerializeField] private bool initOnAwake = true;
         [field: SerializeField] public int layerOrder { get; private set; }
         private readonly RegistryScreenLoader loader = new();
-        private ScreenContainer _screenContainer;
+        private ListContainer _screenContainer;
         public bool isInitialized { get; private set; }
-        public ScreenContainer screenContainer 
+        public ListContainer screenContainer 
         {
             get
             {
@@ -22,7 +22,7 @@ namespace GameTools.UISystem
         {
             if(isInitialized) return;
             isInitialized = true;
-            _screenContainer = LayerManager.AddContainer<ScreenContainer>(layerOrder, screenLoader: loader);
+            _screenContainer = LayerManager.AddContainer<ListContainer>(layerOrder, screenLoader: loader);
             for (int i = 0; i < transform.childCount; i++)
             {
                 Transform child = transform.GetChild(i);
