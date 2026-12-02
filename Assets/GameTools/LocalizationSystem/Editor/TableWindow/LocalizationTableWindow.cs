@@ -85,12 +85,10 @@ namespace GameTools.LocalizationSystem.Editor
                     {
                         return index == 0 ? "new_text_key" : $"new_text_key_{index}";
                     }
-
                     while (target.languageData.Exists(x => x != null && x.textKey == GetText()))
                     {
                         index++;
                     }
-
                     target.languageData[i] = new LocalizedKeyValuePair<TValue>(GetText());
                     SetTargetDirty();
                     table.RefreshItems();

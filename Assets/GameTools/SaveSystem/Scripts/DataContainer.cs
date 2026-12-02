@@ -84,7 +84,7 @@ namespace GameTools.SaveSystem
         {
             if (_cache != null) return;
             _cache = SaveManager.Load<Dictionary<string, string>>(path, password);
-            if (_cache == null) _cache = new(); 
+            if (_cache == null) _cache = new();  // 防止load到null
         }
 
         public void Save(bool releaseCache = false)
@@ -122,7 +122,7 @@ namespace GameTools.SaveSystem
             string jsonData = JsonSerialization.ToJson(data);
             if (cache.TryGetValue(key, out var oldData))
             {
-                if (oldData == jsonData) { return; }
+                if (oldData == jsonData) return;
             }
             cache[key] = jsonData;
             isDirty = true;
