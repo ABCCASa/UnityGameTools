@@ -11,8 +11,8 @@ namespace GameTools.UISystem
     internal interface IAnimationHandler
     {
         public bool isComplete { get; }
-        public void SpeedUpAnimation(float fadeTime);
-        public void CompleteAnimation();
+        public void SpeedUpAnimation(float fadeTime, bool immediate=true);
+        public void CompleteAnimation(bool immediate=true);
         public void CancelAnimation();
         public void StartAnimation();
     }
@@ -63,14 +63,14 @@ namespace GameTools.UISystem
             }
 
 
-            public void SpeedUpAnimation(float fadeTime)
+            public void SpeedUpAnimation(float fadeTime, bool immediate=true)
             {
                 if (state == AnimationState.Complete) return;
                 if (fadeTime < this.fadeTime) this.fadeTime = fadeTime;
-                if (state == AnimationState.Playing && fadeTime <= MinTime) OnComplete();
+                if (state == AnimationState.Playing && fadeTime <= MinTime && immediate) OnComplete();
             }
 
-            public void CompleteAnimation()
+            public void CompleteAnimation(bool immediate=true)
             {
                 if (state == AnimationState.Init)fadeTime = -1;
                 else if (state == AnimationState.Playing) OnComplete();

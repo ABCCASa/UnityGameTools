@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace GameTools.UISystem
 {
@@ -27,7 +28,18 @@ namespace GameTools.UISystem
             {
                 Transform child = transform.GetChild(i);
                 var screen = child.GetComponent<ScreenBase>();
-                if (screen != null) { loader.RegisterScreen(screen); }
+                if (screen != null)
+                {
+                    try
+                    {
+                        loader.RegisterScreen(screen);
+                    }
+                    catch (Exception e)
+                    {
+                       Debug.LogException(e);
+                    }
+                    
+                }
             }
         }
 

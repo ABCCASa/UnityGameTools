@@ -8,8 +8,8 @@ namespace GameTools.UISystem
     {
         private protected readonly ReentrancyGuard reentrancyGuard = new();
         private protected IScreenLoader screenLoader;
-        private protected ContainerState state { get; private set; } = ContainerState.Init;
-        private bool isRunning => state is ContainerState.Active or ContainerState.Inactive;
+        public ContainerState state { get; private set; } = ContainerState.Init;
+        private bool inUse => state is ContainerState.Active or ContainerState.Inactive;
         public abstract int count { get; }
         internal void Initialize(IScreenLoader screenLoader = null)
         {
@@ -24,9 +24,9 @@ namespace GameTools.UISystem
 
         public void Active()
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
-                if(!isRunning) throw new InvalidOperationException("container is disposed or uninitialized");
+                if(!inUse) throw new InvalidOperationException("container is disposed or uninitialized");
                 if (state != ContainerState.Inactive) return;
                 state = ContainerState.Active;
                 OnActive();
@@ -35,9 +35,9 @@ namespace GameTools.UISystem
 
         public void Inactive()
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
-                if (!isRunning) throw new InvalidOperationException("container is disposed or uninitialized");
+                if (!inUse) throw new InvalidOperationException("container is disposed or uninitialized");
                 if (state != ContainerState.Active) return;
                 state = ContainerState.Inactive;
                 OnInActive();
@@ -46,9 +46,9 @@ namespace GameTools.UISystem
         
         internal void Dispose()
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
-                if (!isRunning) throw new InvalidOperationException("container is disposed or uninitialized");
+                if (!inUse) throw new InvalidOperationException("container is disposed or uninitialized");
                 state = ContainerState.Dispose;
                 OnDispose();
                 screenLoader.Dispose();

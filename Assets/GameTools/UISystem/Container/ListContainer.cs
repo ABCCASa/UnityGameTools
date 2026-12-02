@@ -16,7 +16,6 @@ namespace GameTools.UISystem
                 this.screen = screen;
             }
         }
-
         private List<RuntimeScreen> screenList = new();
         public override int count => screenList.Count;
         private RuntimeScreen GetRuntimeScreen(ScreenBase screen) => screenList.Find(item => item.screen == screen);
@@ -25,9 +24,9 @@ namespace GameTools.UISystem
 
         private TScreen OpenBase<TScreen>(Action<TScreen> openAction, bool addAbove, ScreenBase relative) where TScreen : ScreenBase
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
-                if (state != ContainerState.Active) throw new InvalidOperationException($"{this} is not active, cannot open screen: {typeof(TScreen)}");
+                if (state != ContainerState.Active) throw new InvalidOperationException($"{this} is not active");
                 if (relative != null)
                 {
                     if (relative.state == ScreenState.Close) throw new ArgumentException($"{relative} is already close, cannot use as relative screen");
@@ -64,7 +63,7 @@ namespace GameTools.UISystem
 
         public void Close(ScreenBase screen, float fadeTime = -1f, string animKey = null)
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
                 RuntimeScreen runtimeScreen = GetRuntimeScreen(screen);
                 if (runtimeScreen == null) throw new ArgumentException($"{screen} is not include in this Group");
@@ -79,7 +78,7 @@ namespace GameTools.UISystem
 
         public void Pause(ScreenBase screen, float fadeTime = -1, string animKey = null)
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
                 RuntimeScreen runtimeScreen = GetRuntimeScreen(screen);
                 if (runtimeScreen == null) throw new ArgumentException($"{screen} is not include in this Group");
@@ -99,7 +98,7 @@ namespace GameTools.UISystem
 
         public void Resume(ScreenBase screen, float fadeTime = -1, string animKey = null)
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
                 RuntimeScreen runtimeScreen = GetRuntimeScreen(screen);
                 if (runtimeScreen == null) throw new ArgumentException($"{screen} is not include in this Group");
@@ -119,7 +118,7 @@ namespace GameTools.UISystem
 
         public void ChangeOrder(ScreenBase target, bool addAbove = true, ScreenBase relative = null)
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
                 if (target == relative) throw new ArgumentException($"target: {target} is same as relative: {relative}");
                 if (target == null) throw new ArgumentNullException(nameof(target));
@@ -145,7 +144,6 @@ namespace GameTools.UISystem
                     int index = IndexOf(relative);
                     screenList.Insert(addAbove ? index + 1 : index, runtimeTarget);
                 }
-
                 LayerManager.UpdateInteractable();
                 LayerManager.UpdateOrder();
             }
@@ -181,7 +179,6 @@ namespace GameTools.UISystem
                 if (runtimeScreen.isSelfPause) continue;
                 screen.SetResume();
             }
-
             LayerManager.UpdateInteractable();
             LayerManager.UpdateOrder();
         }
@@ -190,15 +187,11 @@ namespace GameTools.UISystem
         {
             using (LayerManager.GetDelayScope())
             {
-                if (screenList.Count == 0) return;
                 for (int i = screenList.Count - 1; i >= 0; i--)
                 {
                     var runtimeScreen = screenList[i];
                     var screen = runtimeScreen.screen;
-                    if (screen.state == ScreenState.Close)
-                    {
-                        screen.SpeedUpAnimation(fadeTime); // speed up animation
-                    }
+                    if (screen.state == ScreenState.Close) screen.SpeedUpAnimation(fadeTime); // speed up animation
                     else
                     {
                         screen.SetClose(fadeTime, animKey, callback: () =>
@@ -214,7 +207,7 @@ namespace GameTools.UISystem
 
         public void CloseAll(float fadeTime = -1f, string animKey = null)
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
                 OnCloseAll(fadeTime, animKey);
             }
@@ -227,7 +220,7 @@ namespace GameTools.UISystem
 
         public void SpeedUpAnimations(float fadeTime)
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
                 for (int i = screenList.Count - 1; i >= 0; i--)
                 {
@@ -238,7 +231,7 @@ namespace GameTools.UISystem
 
         public void CompleteAnimations()
         {
-            using (reentrancyGuard.Enter())
+            using (reentrancyGuard.Enter(true))
             {
                 for (int i = screenList.Count - 1; i >= 0; i--)
                 {

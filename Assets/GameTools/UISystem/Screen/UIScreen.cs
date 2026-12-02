@@ -2,13 +2,13 @@
 {
     public abstract class UIScreen: ScreenBase
     {
-        internal void SetOpen(float fadeTime, ListContainer container, string animKey=null) => SetOpen(OnOpen, fadeTime, container, animKey);
+        internal void SetOpen(float fadeTime, ContainerBase container, string animKey=null) => SetOpen(OnOpen, fadeTime, container, animKey);
         protected virtual void OnOpen() { }
     }
     
     public abstract class UIScreen<TParam>: ScreenBase
     {
-        internal void SetOpen(TParam param, float fadeTime, ListContainer container, string animKey=null) => SetOpen(() => OnOpen(param), fadeTime, container, animKey);
+        internal void SetOpen(TParam param, float fadeTime, ContainerBase container, string animKey=null) => SetOpen(() => OnOpen(param), fadeTime, container, animKey);
         protected abstract void OnOpen(TParam param);
     }
 }

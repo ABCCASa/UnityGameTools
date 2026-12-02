@@ -5,38 +5,39 @@ namespace GameTools.UISystem
     internal class ReentrancyGuard
     {
         private static string defaultErrorMessage = "Reentrant call detected.";
-        public bool entered { get; private set; }
-        public void CheckNotEntered(string errorMessage =  null)
+        public bool isExclusive = false;
+        public int isShare = 0;
+       
+        public IDisposable Enter(bool exclusive, string errorMessage = null)
         {
-            if (!entered) return;
-            if (errorMessage == null) errorMessage = defaultErrorMessage;
-            throw new InvalidOperationException(errorMessage);
+            if (isExclusive || (exclusive && isShare != 0))
+            {
+                if (errorMessage == null) errorMessage = defaultErrorMessage;
+                throw new InvalidOperationException(errorMessage);
+            }
+
+            if (exclusive) isExclusive = true;
+            else  isShare += 1;
+            return new Scope(this, exclusive);
         }
 
-        public IDisposable Enter(string errorMessage = null)
-        {
-            CheckNotEntered(errorMessage);
-            entered = true;
-            return new Scope(this);
-        }
-
-        private void Exit()
-        {
-            entered = false;
-        }
 
         private sealed class Scope : IDisposable
         {
-            private readonly ReentrancyGuard _owner;
-
-            internal Scope(ReentrancyGuard owner)
+            private readonly ReentrancyGuard owner;
+            private readonly bool isExclusive;
+            internal Scope(ReentrancyGuard owner, bool exclusive)
             {
-                _owner = owner;
+                this.owner = owner;
+                isExclusive = exclusive;
             }
 
             public void Dispose()
             {
-                _owner.Exit();
+                if (isExclusive) owner.isExclusive = false;
+                else owner.isShare -= 1;
+
+
             }
         }
     }

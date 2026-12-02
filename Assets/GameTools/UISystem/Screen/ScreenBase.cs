@@ -16,7 +16,7 @@ namespace GameTools.UISystem
     public abstract class ScreenBase: MonoBehaviour, IContainerItem
     {
         internal ScreenBase() { }
-        private ListContainer parentContainer;
+        private ContainerBase parentContainer;
         private bool _globalInteractable, _selfInteractable;
         private bool globalInteractable
         {
@@ -63,14 +63,14 @@ namespace GameTools.UISystem
         protected virtual void OnDispose() { }
         
 
-        public void CompleteAnimation()
+        public void CompleteAnimation(bool immediate=true)
         {
-            animationHandler?.CompleteAnimation();
+            animationHandler?.CompleteAnimation(immediate);
         }
 
-        public void SpeedUpAnimation(float fadeTime)
+        public void SpeedUpAnimation(float fadeTime, bool immediate=true)
         {
-            animationHandler?.SpeedUpAnimation(fadeTime);
+            animationHandler?.SpeedUpAnimation(fadeTime, immediate);
         }
 
         private void CancelAnimation()
@@ -102,7 +102,7 @@ namespace GameTools.UISystem
             Destroy(gameObject);
         }
 
-        private protected void SetOpen(Action onOpen, float fadeTime, ListContainer container, string animKey = null)
+        private protected void SetOpen(Action onOpen, float fadeTime, ContainerBase container, string animKey = null)
         {
             if (state != ScreenState.Close) throw new InvalidOperationException("cannot open screen when state is not close");
             CancelAnimation();
@@ -209,21 +209,18 @@ namespace GameTools.UISystem
         #region 访问Container
         public T OpenScreen<T>(float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where T : UIScreen
         {
-            return parentContainer.Open<T>(fadeTime, animKey, addAbove, relative?this:null);
+            return (parentContainer as ListContainer)?.Open<T>(fadeTime, animKey, addAbove, relative?this:null);
         }
         
         public TScreen OpenScreen<TScreen, TParam>(TParam param, float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where TScreen : UIScreen<TParam>
         {
-            return parentContainer.Open<TScreen, TParam>(param, fadeTime, animKey, addAbove, relative?this:null);
+            return (parentContainer as ListContainer)?.Open<TScreen, TParam>(param, fadeTime, animKey, addAbove, relative?this:null);
         }
         
-        public void ChangeOrder(bool addAbove = true, ScreenBase relative = null) =>  parentContainer.ChangeOrder(this, addAbove, relative);
-
-        public void Pause(float fadeTime = -1, string animKey = null) => parentContainer.Pause(this, fadeTime, animKey);
-
-        public void Resume(float fadeTime = -1, string animKey = null) => parentContainer.Resume(this, fadeTime, animKey);
-        
-        public void Close(float fadeTime = -1, string animKey = null) => parentContainer.Close(this, fadeTime, animKey);
+        public void ChangeOrder(bool addAbove = true, ScreenBase relative = null) => (parentContainer as ListContainer)?.ChangeOrder(this, addAbove, relative);
+        public void Pause(float fadeTime = -1, string animKey = null) => (parentContainer as ListContainer)?.Pause(this, fadeTime, animKey);
+        public void Resume(float fadeTime = -1, string animKey = null) => (parentContainer as ListContainer)?.Resume(this, fadeTime, animKey);
+        public void Close(float fadeTime = -1, string animKey = null) => (parentContainer as ListContainer)?.Close(this, fadeTime, animKey);
         #endregion
     }
 }
