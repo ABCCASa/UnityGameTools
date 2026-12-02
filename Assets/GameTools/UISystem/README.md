@@ -1,12 +1,14 @@
 # GameTools UISystem
 
-A lightweight uGUI framework for Unity. Use screens for individual views, containers to manage them, and layers to control their display order. Call the framework's APIs on the Unity main thread.
+A lightweight UI framework for Unity. Use screens for individual views, containers to manage them, and layers to control their display order. Call the framework's APIs on the Unity main thread.
 
-`UGUIScreen` and `UGUIScreen<TParam>` inherit from `UGUIScreenBase`, which handles Canvas sorting, CanvasGroup interaction, and method binding. `ScreenBase` provides the shared lifecycle and transition logic.
+Use either uGUI or UI Toolkit for all screens managed by `LayerManager`. UISystem does not support mixing the two frameworks in the same layer stack. The examples below use uGUI.
+
+`UGUIScreen` derives from `UIScreen`, and `UGUIScreen<TParam>` derives from `UIScreen<TParam>`. Both uGUI classes handle Canvas sorting, CanvasGroup interaction, and automatic binding. `ScreenBase` provides the shared lifecycle and transition logic.
 
 ## Create a screen
 
-Derive from `UGUIScreen` and implement `blockInput` and `OnAnimation`. Lifecycle hooks are optional. Canvas sorting and interaction are already implemented by the base class.
+Derive from `UGUIScreen` and implement `blockInput`. The default `OnAnimation()` fades the screen by setting its alpha to the transition progress. Override it for custom visuals. Lifecycle hooks are optional.
 
 ```csharp
 using GameTools.UISystem;
@@ -26,14 +28,10 @@ public sealed class InventoryScreen : UGUIScreen
         Debug.Log("Inventory closed");
     }
 
-    protected override void OnAnimation(string animKey, float progress)
-    {
-        alpha = progress;
-    }
 }
 ```
 
-Assign the inherited Canvas and CanvasGroup fields in the Inspector. The protected `alpha` property reads and writes that CanvasGroup's alpha. 
+Assign the Canvas and CanvasGroup fields in the Inspector. The public `alpha` property reads and writes that CanvasGroup's alpha.
 
 ## Open and close screens
 
@@ -49,12 +47,12 @@ using UnityEngine;
 
 public sealed class UIExample : MonoBehaviour
 {
-    private ScreenContainer mainUI;
+    private ListContainer mainUI;
     private InventoryScreen inventory;
 
     private void Start()
     {
-        mainUI = LayerManager.AddContainer<ScreenContainer>(0, "MainUI");
+        mainUI = LayerManager.AddContainer<ListContainer>(0, "MainUI");
         inventory = mainUI.Open<InventoryScreen>(0.2f, "fade");
     }
 
@@ -179,13 +177,13 @@ The internal `RegistryScreenLoader` reuses the registered objects and allows onl
 ## Layers and screen ordering
 
 ```csharp
-ScreenContainer gameplay = LayerManager.AddContainer<ScreenContainer>(0, "Gameplay");
-ScreenContainer popup = LayerManager.AddContainer<ScreenContainer>(100, "Popup");
+ListContainer gameplay = LayerManager.AddContainer<ListContainer>(0, "Gameplay");
+ListContainer popup = LayerManager.AddContainer<ListContainer>(100, "Popup");
 
 LayerManager.ChangeOrder("Popup", 200);
 LayerManager.ChangeOrder(gameplay, 10);
 
-ScreenContainer found = LayerManager.GetContainer<ScreenContainer>("Popup");
+ListContainer found = LayerManager.GetContainer<ListContainer>("Popup");
 ```
 
 Higher layer orders place containers above lower ones. Non-null container names must be unique; unnamed containers are managed by reference. A missing name or mismatched type in `GetContainer<TContainer>()` is logged and returns `null`.
@@ -226,6 +224,8 @@ While the container is inactive, `Pause()` and `Resume()` update whether an indi
 
 `OnAnimation()` receives progress from `0` to `1` when opening or resuming, and from `1` to `0` when closing or pausing. Use `animKey` to choose an animation in your screen implementation.
 
+Use `OnAnimation()` to update visuals. Schedule screen state changes to run after the callback returns.
+
 `fadeTime` is in seconds; its default value of `-1` completes the transition immediately. Animations continue when `Time.timeScale` is zero. Call `mainUI.CompleteAnimations()` to finish all current transitions, or `screen.CompleteAnimation()` for one screen. Starting a new state transition completes the previous animation first; it does not reverse smoothly from its current progress.
 
 Set `blockInput` to `true` for dialogs that should prevent interaction with lower screens while open or transitioning. The screen itself becomes interactable after opening or resuming finishes and stops being interactable when closing or pausing starts. The base class sets `CanvasGroup.interactable`; configure raycast blocking separately in your UI components.
@@ -243,7 +243,7 @@ Set `blockInput` to `true` for dialogs that should prevent interaction with lowe
 
 States change before transitions finish. A screen can already be in `ScreenState.Close` while still fading out; `isFade` indicates whether an animation is running. Returning a screen to the Resources pool does not call `OnDispose()`.
 
-Container operations reject synchronous reentry into the same container. Do not call its mutation methods from lifecycle callbacks executing inside an operation; schedule navigation after that operation returns. Button handlers can call screen convenience methods such as `Close()`, `Pause()`, and `Resume()`.
+Each `ListContainer` guards its own operations against synchronous reentry. For example, to open a second screen in the same container from `OnClose()`, schedule the open after the enclosing close operation returns. This also applies during `CloseAll()`. A lifecycle callback can navigate in another idle container. Button handlers outside a container operation can call `Close()`, `Pause()`, or `Resume()` directly.
 
 `OpenScreen<T>(fadeTime, ...)` and `OpenScreen<TScreen, TParam>(param, fadeTime, ...)` open another screen in the same container. Their `relative: true` option places the new screen relative to the calling screen. They require an explicit `fadeTime` and a screen still attached to its parent container.
 
