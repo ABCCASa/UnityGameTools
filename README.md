@@ -11,3 +11,4 @@ The documentation for the following modules has been completed:
 - [SaveSystem](Assets/GameTools/SaveSystem)
 - [Easing](Assets/GameTools/Easing)
 - [DesignPatterns](Assets/GameTools/DesignPatterns)
+- [DataBindSystem](Assets/GameTools/DataBindSystem)
