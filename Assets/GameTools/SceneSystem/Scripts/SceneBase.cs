@@ -1,4 +1,4 @@
-using GameTools.Singletons;
+using GameTools.DesignPatterns.Singletons;
 using System;
 using System.Collections;
 

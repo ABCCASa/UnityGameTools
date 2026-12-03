@@ -10,3 +10,4 @@ The documentation for the following modules has been completed:
 - [GameTask](Assets/GameTools/GameTask)
 - [SaveSystem](Assets/GameTools/SaveSystem)
 - [Easing](Assets/GameTools/Easing)
+- [DesignPatterns](Assets/GameTools/DesignPatterns)

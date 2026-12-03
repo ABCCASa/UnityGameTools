@@ -1,5 +1,5 @@
 
-using GameTools.Singletons;
+using GameTools.DesignPatterns.Singletons;
 using GameTools.UISystem;
 using System;
 using System.Collections;

@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using GameTools.Singletons;
+using GameTools.DesignPatterns.Singletons;
 using UnityEngine;
 
 namespace GameTools.UISystem

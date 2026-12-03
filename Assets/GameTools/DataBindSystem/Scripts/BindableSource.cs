@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GameTools.DesignPatterns.EventDispatcher;
 using UnityEngine;
 
 namespace GameTools.DataBindSystem
@@ -9,9 +10,12 @@ namespace GameTools.DataBindSystem
         (int find, int process) Unbind(GameObject obj);
         (int find, int process) Bind(GameObject obj);
     }
+    
 
     public class BindableSource<T>: IBindWithGameObject
     {
+        private EventDispatcherManager valueChangeDispatcher = new();
+        private int version;
         private readonly Func<T> getter;
         private readonly Action<T> setter;
         private readonly List<WeakReference<IBindingTarget<T>>> targets = new();
@@ -25,24 +29,32 @@ namespace GameTools.DataBindSystem
             get => getter();
             set
             {
-                var oldValue = getter();
-                if (EqualityComparer<T>.Default.Equals(oldValue, value)) { return; }
-                setter(value);
-                for (int i = targets.Count - 1; i >= 0; i--)
-                {
-                    if (targets[i].TryGetTarget(out var element) && IsAliveTarget(element))
-                    {
-                        element.OnSourceChange(getter());
-                    }
-                    else 
-                    {
-                        Debug.LogWarning("出现未解绑就被销毁/释放的组件");
-                        targets.RemoveAt(i);
-                    }
-                }
-                onValueChange?.Invoke(getter());
+                version++;
+                valueChangeDispatcher.ExecuteEvent(() => ChangeValue(value, version), true);
             }
         }
+
+        private void ChangeValue(T value, int currentVersion)
+        {
+            var oldValue = getter();
+            if (EqualityComparer<T>.Default.Equals(oldValue, value)) { return; }
+            setter(value);
+            onValueChange?.Invoke(getter());
+            for (int i = targets.Count - 1; i >= 0; i--)
+            {
+                if(version != currentVersion) return;
+                if (targets[i].TryGetTarget(out var element) && IsAliveTarget(element))
+                {
+                    element.OnSourceChange(getter());
+                }
+                else 
+                {
+                    Debug.LogWarning("出现未解绑就被销毁/释放的组件");
+                    targets.RemoveAt(i);
+                }
+            }
+        }
+
 
         public BindableSource(Func<T> getter, Action<T> setter)
         {
@@ -57,7 +69,8 @@ namespace GameTools.DataBindSystem
         }
 
         public void RemoveListener(Action<T> onValueChange)
-        { if (onValueChange == null) return;
+        { 
+            if (onValueChange == null) return;
             this.onValueChange -= onValueChange;
         }
 

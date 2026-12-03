@@ -11,7 +11,6 @@ namespace GameTools.UISystem
     }
 
     public enum ScreenState { Init, Open, Close, Pause, Dispose }
-  
     [DisallowMultipleComponent]
     public abstract class ScreenBase: MonoBehaviour, IContainerItem
     {
@@ -52,6 +51,7 @@ namespace GameTools.UISystem
                 if (value != null && !value.isComplete) _animationHandler = value;
             }
         }
+        
         private readonly StateVersion stateVersion = new();
         public bool isFade => animationHandler != null;
         protected abstract bool blockInput { get; }
@@ -62,15 +62,14 @@ namespace GameTools.UISystem
         protected virtual void OnResume() { }
         protected virtual void OnDispose() { }
         
-
-        public void CompleteAnimation(bool immediate=true)
+        public void CompleteAnimation()
         {
-            animationHandler?.CompleteAnimation(immediate);
+            animationHandler?.CompleteAnimation();
         }
 
-        public void SpeedUpAnimation(float fadeTime, bool immediate=true)
+        public void SpeedUpAnimation(float fadeTime)
         {
-            animationHandler?.SpeedUpAnimation(fadeTime, immediate);
+            animationHandler?.SpeedUpAnimation(fadeTime);
         }
 
         private void CancelAnimation()
@@ -95,7 +94,7 @@ namespace GameTools.UISystem
         internal void SetDispose()
         {
             if (state != ScreenState.Close) throw new InvalidOperationException("cannot dispose a screen when state is not close");
-            if(isFade) throw new InvalidOperationException("cannot dispose a screen when state is not close");
+            if(isFade) throw new InvalidOperationException("cannot dispose a screen when state is fade");
             state = ScreenState.Dispose;
             SafeCall(OnUnbind);
             SafeCall(OnDispose);
@@ -105,12 +104,10 @@ namespace GameTools.UISystem
         private protected void SetOpen(Action onOpen, float fadeTime, ContainerBase container, string animKey = null)
         {
             if (state != ScreenState.Close) throw new InvalidOperationException("cannot open screen when state is not close");
-            CancelAnimation();
             int version = stateVersion.nextVersion;
             state = ScreenState.Open;
             SetActive(true);
             parentContainer = container; 
-            
             animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, true, 
                 (progress) => OnAnimation(animKey, progress),
                 () =>
@@ -127,9 +124,7 @@ namespace GameTools.UISystem
             if (state != ScreenState.Open && state != ScreenState.Pause) throw new InvalidOperationException("cannot close screen when state is close");
             CancelAnimation();
             int version = stateVersion.nextVersion;
- 
             if (state != ScreenState.Open) fadeTime = -1;
-
             state = ScreenState.Close;
             selfInteractable = false;
             animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, false, 
