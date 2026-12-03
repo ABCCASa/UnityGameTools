@@ -1,30 +1,30 @@
 using System;
 using System.Runtime.ExceptionServices;
 using UnityEngine;
-
+using System.Threading;
 namespace GameTools.GameTask
 {
     public partial class GameTask
     {
-        public static PlayerLoopAwaitable NextUpdate() => GameTaskLoopScheduler.update;
-        public static PlayerLoopAwaitable NextFixedUpdate() => GameTaskLoopScheduler.fixedUpdate;
-        public static PlayerLoopAwaitable NextLateUpdate() => GameTaskLoopScheduler.lateUpdate;
+        public static PlayerLoopAwaiter NextUpdate(CancellationToken ctx = default) => GameTaskLoopScheduler.update.GetWaiter(ctx);
+        public static PlayerLoopAwaiter NextFixedUpdate(CancellationToken ctx = default) => GameTaskLoopScheduler.fixedUpdate.GetWaiter(ctx);
+        public static PlayerLoopAwaiter NextLateUpdate(CancellationToken ctx = default) => GameTaskLoopScheduler.lateUpdate.GetWaiter(ctx);
         
-        public static async GameTask Delay(float seconds)
+        public static async GameTask Delay(float seconds, CancellationToken ctx = default)
         {
             float endTime =  Time.time + seconds;
             while (Time.time < endTime)
             {
-                await NextUpdate();
+                await NextUpdate(ctx);
             }
         }
 
-        public static async GameTask UnscaledDelay(float seconds)
+        public static async GameTask UnscaledDelay(float seconds, CancellationToken ctx = default)
         {
             float endTime =  Time.unscaledTime + seconds;
             while (Time.unscaledTime < endTime)
             {
-                await NextUpdate();
+                await NextUpdate(ctx);
             }
         }
 

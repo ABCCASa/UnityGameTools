@@ -4,12 +4,45 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine.PlayerLoop;
+using System.Threading;
 
 namespace GameTools.GameTask
 {
-    public class PlayerLoopAwaitable: IAwaiter
+
+    public readonly struct PlayerLoopAwaiter : IAwaiter
     {
-        private protected PlayerLoopAwaitable() { }
+        private readonly PlayerLoop loop;
+        private readonly CancellationToken ctx;
+        internal PlayerLoopAwaiter(PlayerLoop loop, CancellationToken ctx)
+        {
+            this.loop = loop;
+            this.ctx = ctx;
+        }
+        public PlayerLoopAwaiter GetAwaiter() => this;
+        
+        public void OnCompleted(Action continuation)
+        {
+            if (loop==null) throw new InvalidOperationException("Cannot directly create PlayerLoopAwaiter.");
+            loop.Register(continuation);
+        }
+       
+        public void UnsafeOnCompleted(Action continuation)
+        {
+            if (loop==null) throw new InvalidOperationException("Cannot directly create PlayerLoopAwaiter.");
+            loop.Register(continuation);
+        }
+        
+        public bool IsCompleted => false;
+        public void GetResult()
+        {
+            if (ctx.IsCancellationRequested) throw new OperationCanceledException();
+        }
+    }
+
+
+    internal abstract class PlayerLoop
+    {
+        internal PlayerLoop() { }
         private Queue<Action> nextQueue = new(128);
         private Queue<Action> currentQueue = new(128);
         protected void BeforeAction()
@@ -25,24 +58,25 @@ namespace GameTools.GameTask
                 try { action(); } catch (Exception e) { Debug.LogException(e); }
             }
         }
-        public IAwaiter GetAwaiter() => this;
-        bool IAwaiter.IsCompleted => false;
-        void IAwaiter.GetResult() {}
-        void ICriticalNotifyCompletion.UnsafeOnCompleted(Action continuation) => nextQueue.Enqueue(continuation);
-        void INotifyCompletion.OnCompleted(Action continuation) => nextQueue.Enqueue(continuation);
+
+        internal void Register(Action continuation)
+        {
+            nextQueue.Enqueue(continuation);
+        }
 
         internal void Clear()
         {
             nextQueue.Clear();
             currentQueue.Clear();
         }
+        internal abstract PlayerLoopAwaiter GetWaiter(CancellationToken ctx);
     }
     
-    internal class PlayerLoopAwaitable<TLoop> : PlayerLoopAwaitable
+    internal class PlayerLoop<TLoop> : PlayerLoop
     {
         private struct Before { }
         private struct After { }
-        internal PlayerLoopAwaitable()
+        internal PlayerLoop()
         {
             if (PlayerLoopManager.Exist<Before>() || PlayerLoopManager.Exist<After>())
             {
@@ -57,20 +91,25 @@ namespace GameTools.GameTask
                 throw new InvalidOperationException($"Failed to insert after {typeof(TLoop).Name}");
             }
         }
+
+        internal override PlayerLoopAwaiter GetWaiter(CancellationToken ctx)
+        {
+            return new PlayerLoopAwaiter(this, ctx);
+        }
     }
 
     internal static class GameTaskLoopScheduler
     {
-        public static PlayerLoopAwaitable update;
-        public static PlayerLoopAwaitable fixedUpdate;
-        public static PlayerLoopAwaitable lateUpdate;
+        public static PlayerLoop update;
+        public static PlayerLoop fixedUpdate;
+        public static PlayerLoop lateUpdate;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
-        public static void Init()
+        private static void Init()
         {
-            update = new PlayerLoopAwaitable<Update.ScriptRunBehaviourUpdate>();
-            fixedUpdate = new PlayerLoopAwaitable<FixedUpdate.ScriptRunBehaviourFixedUpdate>();
-            lateUpdate = new PlayerLoopAwaitable<PreLateUpdate.ScriptRunBehaviourLateUpdate>();
+            update = new PlayerLoop<Update.ScriptRunBehaviourUpdate>();
+            fixedUpdate = new PlayerLoop<FixedUpdate.ScriptRunBehaviourFixedUpdate>();
+            lateUpdate = new PlayerLoop<PreLateUpdate.ScriptRunBehaviourLateUpdate>();
             
             Application.quitting += () =>
             {
