@@ -124,14 +124,37 @@ ConfirmDialog dialog = mainUI.Open<ConfirmDialog, ConfirmDialogData>(
 
 Save `ConfirmDialog.prefab` in the same `Resources/UI/Screens` folder.
 
-## Bind UI methods
+## Bind fields and UI events
 
-Add `[AutoBind("path/to/control")]` to an instance method to connect it to a UI event. Paths are relative to the screen's Transform. The target object must contain the corresponding component.
+Both uGUI screen types support automatic binding. Paths are relative to the screen's Transform.
+
+### Bind a field to a component
+
+Use `[BindField(path)]` on an initialized `BindableSource<T>` field to bind every available `IBindingTarget<T>` on the GameObject at that path. To select targets by their component's binding tag, pass the exact tag as the second argument. The GameObject's Unity Tag is a separate setting.
+
+```csharp
+using GameTools.DataBindSystem;
+using GameTools.UISystem;
+
+public sealed class ItemScreen : UGUIScreen
+{
+    protected override bool blockInput => true;
+
+    [BindField("Panel/Title", "itemName")]
+    private readonly BindableSource<string> itemName = new("Potion");
+}
+```
+
+Place a `StringTextBinding` on `Panel/Title` and set its binding tag to `itemName` in the Inspector. The label displays `Potion` on binding and updates when you assign to `itemName.Value`. Omit the second argument to match all tags. Targets that are already bound are skipped.
+
+### Bind a method to a UI event
+
+Use `[BindMethod(path)]` on an instance method. The method signature determines which control and event UISystem uses.
 
 For example, add this method inside `InventoryScreen` and place a `UnityEngine.UI.Button` at `Panel/CloseButton`:
 
 ```csharp
-[AutoBind("Panel/CloseButton")]
+[BindMethod("Panel/CloseButton")]
 private void OnCloseClicked()
 {
     Close(fadeTime: 0.2f, animKey: "fade");
