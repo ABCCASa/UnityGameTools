@@ -2,7 +2,7 @@
 
 Bind a value in your game to one or more Unity components. A `BindableSource<T>` holds the value or wraps an existing getter and setter. A `BindingTarget<T>` receives the current value as soon as it binds and refreshes when the source changes. If your scripts use an assembly definition, reference `DataBindSystem` and import `GameTools.DataBindSystem`.
 
-## Bind a status label
+## One-way binding: display a status label
 
 Add `StringTextBinding` to a TextMesh Pro label. Attach the following script to a GameObject and assign the binding component to **Label** in the Inspector.
 
@@ -29,7 +29,35 @@ public sealed class StatusPanel : MonoBehaviour
 
 The label displays `Ready` on first bind. Calling `ShowSaving()` updates it to `Saving...`. One source can drive several targets. Each target binds to one source at a time. Here the panel unbinds on disable so it can bind again on enable and receive the latest value.
 
-Two other built-in examples are [ToggleBinding](Scripts/Bool/ToggleBinding.cs), which reads and writes a `bool` through a uGUI Toggle, and [IntSliderBinding](Scripts/RangedInt/IntSliderBinding.cs), which binds a slider's range and value to a `RangedInt`.
+## Two-way binding: edit a player name
+
+Add [StringInputFieldBinding](Scripts/String/StringInputFieldBinding.cs) to a TextMesh Pro input field. Assign the binding component to **Name Input** on the following script.
+
+```csharp
+using GameTools.DataBindSystem;
+using UnityEngine;
+
+public sealed class PlayerNamePanel : MonoBehaviour
+{
+    [SerializeField] private StringInputFieldBinding nameInput;
+    private readonly BindableSource<string> playerName = new("Guest");
+    private bool bound;
+
+    private void OnEnable() => bound = playerName.Bind(nameInput);
+
+    private void OnDisable()
+    {
+        if (bound) playerName.Unbind(nameInput);
+    }
+
+    public string PlayerName => playerName.Value;
+    public void ResetName() => playerName.Value = "Guest";
+}
+```
+
+The field initially displays `Guest`. Type `Ada` and finish editing. The input field's `onEndEdit` event writes the text back to the source, so `PlayerName` now returns `Ada`. Calling `ResetName()` sends a change in the other direction: the source updates the field to `Guest` through `SetTextWithoutNotify`.
+
+Other built-in examples include [ToggleBinding](Scripts/Bool/ToggleBinding.cs) for a boolean setting and [IntSliderBinding](Scripts/RangedInt/IntSliderBinding.cs) for a ranged integer.
 
 ## Use an existing value
 
