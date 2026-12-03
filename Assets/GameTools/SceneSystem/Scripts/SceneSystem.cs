@@ -28,7 +28,7 @@ namespace GameTools.SceneSystem
                 {   
                     yield return SceneBase.Instance.OpenScene();
                     onSceneLoaded?.Invoke();
-                    screen.Close(0.2f);
+                    container.Close(screen,0.2f);
                 }
                 finally { isBusy = false; }
             }
@@ -76,7 +76,7 @@ namespace GameTools.SceneSystem
             finally
             {
                 isBusy = false;
-                screen.Close(fadeOutTime);   
+                container.Close(screen,fadeOutTime);
             }
         }
         
@@ -126,7 +126,7 @@ namespace GameTools.SceneSystem
             finally
             {
                 isBusy = false;
-                screen.Close(fadeOutTime);
+                container.Close(screen,fadeOutTime);
             }
         }
 
