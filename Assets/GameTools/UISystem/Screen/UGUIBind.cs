@@ -8,12 +8,23 @@ using UnityEngine.UI;
 
 namespace GameTools.UISystem
 {
-    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Method, AllowMultiple = true)]
-    public sealed class AutoBindAttribute : Attribute
+    [AttributeUsage(AttributeTargets.Field, AllowMultiple = true)]
+    public sealed class BindFieldAttribute : Attribute
     {
         public readonly string path;
-
-        public AutoBindAttribute(string path)
+        public readonly string tag;
+        public BindFieldAttribute(string path, string tag=null)
+        {
+            this.path = path;
+            this.tag = tag;
+        }
+    }
+    
+    [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+    public sealed class BindMethodAttribute : Attribute
+    {
+        public readonly string path;
+        public BindMethodAttribute(string path)
         {
             this.path = path;
         }
@@ -33,29 +44,32 @@ namespace GameTools.UISystem
             var fields = screen.GetType().GetFields(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             foreach (var field in fields)
             {
-                if (!field.IsDefined(typeof(AutoBindAttribute), true)) continue;
+                if (!field.IsDefined(typeof(BindFieldAttribute), true)) continue;
 
                 if (field.GetValue(screen) is IBindWithGameObject bind)
                 {
-                    foreach (var attr in field.GetCustomAttributes<AutoBindAttribute>(true))
+                    foreach (var attr in field.GetCustomAttributes<BindFieldAttribute>(true))
                     {
                         string path = attr.path;
                         GameObject trans = screen.Find(path).gameObject;
-                        var bind1 = bind;
-                        bindAction += () =>
-                            {
-                                var (find, process) = bind1.Bind(trans.gameObject);
-                                if (find == 0)
-                                {
-                                    throw new Exception($"fail to bind with {path}");
-                                }
-                            };
-                        unbindAction+=() => bind.Unbind(trans);
+                            
+                         var result = bind.GetBindAction(trans.gameObject, attr.tag);
+                         if (result.bind == null || result.unbind == null)
+                         {
+                             Debug.LogError($"fail to bind with path: {path}, tag: {attr.tag}");
+                         }
+                         else
+                         {
+                             bindAction += result.bind;
+                             unbindAction+=() => result.unbind();    
+                         }
                     }
                 }
-                else throw new Exception($"field: {field.Name}未继承IBindToGameObject接口无法实现自动绑定");
+                else
+                {
+                    Debug.LogError($"field: {field.Name}未继承IBindToGameObject接口无法实现自动绑定");
+                }
             }
-           
         }
 
         private static void BindMethods(IBind screen, ref Action bindAction, ref Action unbindAction)
@@ -63,7 +77,7 @@ namespace GameTools.UISystem
             var methods = screen.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             foreach (var method in methods)
             {
-                var attributes = method.GetCustomAttributes<AutoBindAttribute>(true);
+                var attributes = method.GetCustomAttributes<BindMethodAttribute>(true);
                 foreach (var attr in attributes)
                 {
                     var parameters = method.GetParameters();
@@ -77,7 +91,12 @@ namespace GameTools.UISystem
                     else if (parameters.Length == 1)
                     {
                         var parameter = parameters[0].ParameterType;
-                        if (parameter.IsByRef) throw new Exception("参数带 ref/in/out，无法绑定");
+                        if (parameter.IsByRef)
+                        {
+                           Debug.LogError("参数带 ref/in/out，无法绑定");
+                           continue;
+                        }
+
                         if (parameter == typeof(float))
                         {
                             Slider slider = screen.Find<Slider>(attr.path);
@@ -109,12 +128,12 @@ namespace GameTools.UISystem
                         }
                         else
                         {
-                            throw new Exception($"Method: {method} 不支持自动绑定");
+                           Debug.LogError($"Method: {method} 不支持自动绑定");
                         }
                     }
                     else // > 1
                     {
-                        throw new Exception($"Method: {method} 不支持自动绑定");
+                        Debug.LogError($"Method: {method} 不支持自动绑定");
                     }
                 }
             }

@@ -5,6 +5,7 @@ namespace GameTools.DataBindSystem
 {
     public interface IBindingTarget<T>
     {
+        string tag { get;  }
         bool isBind { get; }
 
         /// <summary> 由 Bind Value 来调用，自身不会被调用 </summary>
@@ -19,6 +20,7 @@ namespace GameTools.DataBindSystem
 
     public abstract class BindingTarget<T> : MonoBehaviour, IBindingTarget<T>
     {
+        [field: SerializeField] public string tag { get; set; }
         private BindableSource<T> bindSource;
         protected T sourceValue 
         {
