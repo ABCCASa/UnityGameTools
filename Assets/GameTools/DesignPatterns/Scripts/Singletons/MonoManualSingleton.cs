@@ -30,7 +30,7 @@ namespace GameTools.DesignPatterns.Singletons
                 if (Instance.allowReplace != allowReplace) Debug.LogWarning($"{typeof(T).FullName} 单例类，的替换规则未达成统一，以当前正在使用的单例为准");
                 if (Instance.allowReplace)
                 {
-                    Debug.Log($"发现重复的 {typeof(T).FullName} 单例类，按照替换规则，将单例更新为新生成的");
+                    Debug.LogWarning($"发现重复的 {typeof(T).FullName} 单例类，按照替换规则，将单例更新为新生成的");
                     Instance.DestroySingleton();
                 }
                 else
