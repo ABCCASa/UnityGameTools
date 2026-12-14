@@ -21,8 +21,12 @@ namespace GameTools.UISystem
             action += onOpen;
             SetOpen(action, fadeTime, animKey);
         }
-        
-        
+
+        private protected override void RemoveContainer()
+        {
+            container = null;
+        }
+
         public float alpha
         {
             get => canvasGroup.alpha;
@@ -205,9 +209,14 @@ namespace GameTools.UISystem
                     SetActive(false);
                     callback?.Invoke(); 
                 });
+
+            RemoveContainer();
             SafeCall(OnClose);
             animationHandler.StartAnimation();
         }
+
+
+        private protected abstract void RemoveContainer();
 
         internal void SetPause(float fadeTime = -1, string animKey = null, Action callback = null)
         {
