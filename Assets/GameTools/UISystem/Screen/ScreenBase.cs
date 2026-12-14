@@ -4,6 +4,78 @@ using UnityEngine.Assertions;
 
 namespace GameTools.UISystem
 {
+    internal interface IBind
+    {
+        internal Transform Find(string path = null, bool throwOnNotFound = true);
+        internal T Find<T>(string path = null, bool throwOnNotFound = true) where T : Component;
+    }
+    
+    public abstract class ScreenBase<TContainer>:ScreenBase, IBind where TContainer : ContainerBase
+    {
+        [SerializeField] private Canvas canvas;
+        [SerializeField] private CanvasGroup canvasGroup;
+        protected TContainer container { get; private set;}
+        private protected void SetOpen(Action onOpen, float fadeTime, TContainer container, string animKey = null)
+        {
+            Action action = () => {  this.container = container; };
+            action += onOpen;
+            SetOpen(action, fadeTime, animKey);
+        }
+        
+        
+        public float alpha
+        {
+            get => canvasGroup.alpha;
+            set => canvasGroup.alpha = value;
+        }
+        
+        private protected override void SetInteractable(bool value) => canvasGroup.interactable = value;
+        private protected override void SetOrder(int order) => canvas.sortingOrder = order;
+
+        protected T Find<T>(string path = null, bool throwOnNotFound = true) where T : Component => Find<T>(transform, path, throwOnNotFound);
+        protected Transform Find(string path = null, bool throwOnNotFound = true) => Find(transform, path, throwOnNotFound);
+        protected override void OnAnimation(string animKey, float progress) => alpha = progress;
+        private protected override void SetActive(bool value) => gameObject.SetActive(value);
+        
+        # region bind
+        Transform IBind.Find(string path, bool throwOnNotFound) => Find(path, throwOnNotFound);
+        T IBind.Find<T>(string path, bool throwOnNotFound) => Find<T>(path, throwOnNotFound);
+        internal static Transform Find(Transform transform, string path = null, bool throwOnNotFound = true)
+        {
+            if (string.IsNullOrEmpty(path)) return transform;
+            Transform target = transform.Find(path);
+            if (target != null) return target;
+            if (throwOnNotFound) throw new Exception($"cannot find the object in path({path})");
+            return null;
+        }
+
+        internal static T Find<T>(Transform transform, string path = null, bool throwOnNotFound = true) where T : Component
+        {
+            Transform trans = Find(transform, path, throwOnNotFound);
+            T target = trans?.GetComponent<T>();
+            if (target != null) return target;
+            if (throwOnNotFound) throw new Exception($"cannot find the component({typeof(T)}) in path({path})");
+            return null;
+        }
+        #endregion
+
+        #region Bind
+
+        protected virtual bool useAutoBind => true;
+        private Action bindAction, unbindAction;
+        private protected override void OnUnbind() => unbindAction?.Invoke();
+        private protected override void OnBind()
+        {
+            if (useAutoBind)
+            {
+                UGUIBind.Bind(this, ref bindAction, ref unbindAction);
+                bindAction?.Invoke();
+            }
+        }
+        #endregion
+        
+    }
+    
     internal class StateVersion
     {
         public int version { get; private set; }
@@ -12,10 +84,9 @@ namespace GameTools.UISystem
 
     public enum ScreenState { Init, Open, Close, Pause, Dispose }
     [DisallowMultipleComponent]
-    public abstract class ScreenBase: MonoBehaviour, IContainerItem
+    public abstract partial class ScreenBase: MonoBehaviour
     {
         internal ScreenBase() { }
-        private ContainerBase parentContainer;
         private bool _globalInteractable, _selfInteractable;
         private bool globalInteractable
         {
@@ -101,13 +172,12 @@ namespace GameTools.UISystem
             Destroy(gameObject);
         }
 
-        private protected void SetOpen(Action onOpen, float fadeTime, ContainerBase container, string animKey = null)
+        private protected void SetOpen(Action onOpen, float fadeTime, string animKey = null)
         {
             if (state != ScreenState.Close) throw new InvalidOperationException("cannot open screen when state is not close");
             int version = stateVersion.nextVersion;
             state = ScreenState.Open;
             SetActive(true);
-            parentContainer = container; 
             animationHandler = UIAnimationManager.Instance.RegisterAnimation(fadeTime, true, 
                 (progress) => OnAnimation(animKey, progress),
                 () =>
@@ -136,7 +206,6 @@ namespace GameTools.UISystem
                     callback?.Invoke(); 
                 });
             SafeCall(OnClose);
-            parentContainer = null;
             animationHandler.StartAnimation();
         }
 
@@ -188,34 +257,17 @@ namespace GameTools.UISystem
         private protected abstract void SetOrder(int order);
         private protected abstract void SetActive(bool value);
         
-        void IContainerItem.UpdateInteractable(ref bool value)
+        internal void UpdateInteractable(ref bool value)
         {
             if (state != ScreenState.Open && !isFade) return;
             globalInteractable = value;
             if (blockInput) value = false;
         }
 
-        void IContainerItem.UpdateOrder(ref int order)
+        internal void UpdateOrder(ref int order)
         {
             SetOrder(order);
             order++;
         }
-
-        #region 访问Container
-        public T OpenScreen<T>(float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where T : UIScreen
-        {
-            return (parentContainer as ListContainer)?.Open<T>(fadeTime, animKey, addAbove, relative?this:null);
-        }
-        
-        public TScreen OpenScreen<TScreen, TParam>(TParam param, float fadeTime, string animKey = null, bool addAbove = true, bool relative = false) where TScreen : UIScreen<TParam>
-        {
-            return (parentContainer as ListContainer)?.Open<TScreen, TParam>(param, fadeTime, animKey, addAbove, relative?this:null);
-        }
-        
-        public void ChangeOrder(bool addAbove = true, ScreenBase relative = null) => (parentContainer as ListContainer)?.ChangeOrder(this, addAbove, relative);
-        public void Pause(float fadeTime = -1, string animKey = null) => (parentContainer as ListContainer)?.Pause(this, fadeTime, animKey);
-        public void Resume(float fadeTime = -1, string animKey = null) => (parentContainer as ListContainer)?.Resume(this, fadeTime, animKey);
-        public void Close(float fadeTime = -1, string animKey = null) => (parentContainer as ListContainer)?.Close(this, fadeTime, animKey);
-        #endregion
     }
 }

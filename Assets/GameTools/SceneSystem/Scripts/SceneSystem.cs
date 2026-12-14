@@ -35,7 +35,7 @@ namespace GameTools.SceneSystem
            screen.StartCoroutine(FirstSceneInit());
         }
 
-        private static IEnumerator LoadSceneAsync(UGUIScreen screen, string sceneName, float minLoadingTime, float fadeOutTime)
+        private static IEnumerator LoadSceneAsync(ListScreen screen, string sceneName, float minLoadingTime, float fadeOutTime)
         {
             try
             {
@@ -80,7 +80,7 @@ namespace GameTools.SceneSystem
             }
         }
         
-        private static IEnumerator LoadSceneAsync<TSceneParam>(UGUIScreen screen, string sceneName, TSceneParam param, float minLoadingTime, float fadeOutTime)
+        private static IEnumerator LoadSceneAsync<TSceneParam>(ListScreen screen, string sceneName, TSceneParam param, float minLoadingTime, float fadeOutTime)
         {
             try
             {
@@ -141,7 +141,7 @@ namespace GameTools.SceneSystem
         }
 
         
-        public static bool LoadScene<TFadeScreen>(string sceneName, float fadeInTime = 0.2f, float fadeOutTime = 0.2f, float minLoadingTime =0.2f) where TFadeScreen: UGUIScreen
+        public static bool LoadScene<TFadeScreen>(string sceneName, float fadeInTime = 0.2f, float fadeOutTime = 0.2f, float minLoadingTime =0.2f) where TFadeScreen: ListScreen
         {
             if (isBusy) return false;
             isBusy = true;
@@ -160,7 +160,7 @@ namespace GameTools.SceneSystem
 
       
         
-        public static bool LoadScene<SceneParam, TFadeScreen>(string sceneName, SceneParam sceneParam, float fadeInTime = 0.2f, float fadeOutTime = 0.2f, float minLoadingTime =0.2f) where TFadeScreen : UGUIScreen
+        public static bool LoadScene<SceneParam, TFadeScreen>(string sceneName, SceneParam sceneParam, float fadeInTime = 0.2f, float fadeOutTime = 0.2f, float minLoadingTime =0.2f) where TFadeScreen : ListScreen
         {
             if (isBusy) return false;
             isBusy = true;

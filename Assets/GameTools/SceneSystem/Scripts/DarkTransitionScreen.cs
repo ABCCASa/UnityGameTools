@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GameTools.SceneSystem
 {
-    public class DarkTransitionScreen: UGUIScreen
+    public class DarkTransitionScreen: ListScreen
     {
         protected override bool blockInput => true;
         protected override void OnAnimation(string animKey, float progress)

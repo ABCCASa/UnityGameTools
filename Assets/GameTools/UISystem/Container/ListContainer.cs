@@ -51,12 +51,12 @@ namespace GameTools.UISystem
             }
         }
 
-        public TScreen Open<TScreen>(float fadeTime = -1, string animKey = null, bool addAbove = true, ScreenBase relative = null) where TScreen : UIScreen
+        public TScreen Open<TScreen>(float fadeTime = -1, string animKey = null, bool addAbove = true, ScreenBase relative = null) where TScreen : UIScreen<ListContainer>
         {
             return OpenBase<TScreen>(screen => screen.SetOpen(fadeTime, this, animKey), addAbove, relative);
         }
 
-        public TScreen Open<TScreen, TParam>(TParam param, float fadeTime = -1, string animKey = null, bool addAbove = true, ScreenBase relative = null) where TScreen : UIScreen<TParam>
+        public TScreen Open<TScreen, TParam>(TParam param, float fadeTime = -1, string animKey = null, bool addAbove = true, ScreenBase relative = null) where TScreen : UIScreen<ListContainer, TParam>
         {
             return OpenBase<TScreen>(screen => screen.SetOpen(param, fadeTime, this, animKey), addAbove, relative);
         }
@@ -244,7 +244,7 @@ namespace GameTools.UISystem
         {
             for (int i = screenList.Count - 1; i >= 0; i--)
             {
-                IContainerItem item = screenList[i].screen;
+                ScreenBase item = screenList[i].screen;
                 item.UpdateInteractable(ref interactable);
             }
         }
@@ -253,7 +253,7 @@ namespace GameTools.UISystem
         {
             for (int i = 0; i < screenList.Count; i++)
             {
-                IContainerItem screen = screenList[i].screen;
+                ScreenBase screen = screenList[i].screen;
                 screen.UpdateOrder(ref order);
             }
         }
