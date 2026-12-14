@@ -2,14 +2,14 @@
 {
     public abstract class ListScreen : UIScreen<ListContainer> 
     {
-        public void OpenScreen<TScreen>(float fadeTime = -1, string animKey = null, bool addAbove = true) where TScreen : UIScreen<ListContainer>
+        public TScreen OpenScreen<TScreen>(float fadeTime = -1, string animKey = null, bool addAbove = true) where TScreen : UIScreen<ListContainer>
         {
-            container.Open<TScreen>(fadeTime, animKey, addAbove);
+           return container.Open<TScreen>(fadeTime, animKey, addAbove);
         }
         
-        public void OpenScreen<TScreen, TScreenParam>(TScreenParam param, float fadeTime = -1, string animKey = null, bool addAbove = true) where TScreen : UIScreen<ListContainer,  TScreenParam>
+        public TScreen OpenScreen<TScreen, TScreenParam>(TScreenParam param, float fadeTime = -1, string animKey = null, bool addAbove = true) where TScreen : UIScreen<ListContainer,  TScreenParam>
         {
-            container.Open<TScreen,  TScreenParam>(param, fadeTime, animKey, addAbove);
+            return container.Open<TScreen,  TScreenParam>(param, fadeTime, animKey, addAbove);
         }
 
         public void Close(float fadeTime = -1f, string animKey = null)
@@ -31,14 +31,14 @@
 
     public abstract class ListScreen<TParam> : UIScreen<ListContainer, TParam>
     {
-        public void OpenScreen<TScreen>(float fadeTime = -1, string animKey = null, bool addAbove = true) where TScreen : UIScreen<ListContainer>
+        public TScreen OpenScreen<TScreen>(float fadeTime = -1, string animKey = null, bool addAbove = true) where TScreen : UIScreen<ListContainer>
         {
-            container.Open<TScreen>(fadeTime, animKey, addAbove);
+            return container.Open<TScreen>(fadeTime, animKey, addAbove);
         }
         
-        public void OpenScreen<TScreen, TScreenParam>(TScreenParam param, float fadeTime = -1, string animKey = null, bool addAbove = true) where TScreen : UIScreen<ListContainer,  TScreenParam>
+        public TScreen OpenScreen<TScreen, TScreenParam>(TScreenParam param, float fadeTime = -1, string animKey = null, bool addAbove = true) where TScreen : UIScreen<ListContainer,  TScreenParam>
         {
-            container.Open<TScreen,  TScreenParam>(param, fadeTime, animKey, addAbove);
+            return container.Open<TScreen,  TScreenParam>(param, fadeTime, animKey, addAbove);
         }
 
         public void Close(float fadeTime = -1f, string animKey = null)

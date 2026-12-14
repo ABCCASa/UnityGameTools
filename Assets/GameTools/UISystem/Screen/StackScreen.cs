@@ -2,14 +2,14 @@
 {
     public abstract class StackScreen : UIScreen<StackContainer> 
     {
-        public void OpenScreen<TScreen>(float fadeTime = -1) where TScreen : UIScreen<StackContainer>
+        public TScreen OpenScreen<TScreen>(float fadeTime = -1) where TScreen : UIScreen<StackContainer>
         {
-            container.Open<TScreen>(fadeTime);
+           return container.Open<TScreen>(fadeTime);
         }
         
-        public void OpenScreen<TScreen, TScreenParam>(TScreenParam param, float fadeTime = -1) where TScreen : UIScreen<StackContainer, TScreenParam>
+        public TScreen OpenScreen<TScreen, TScreenParam>(TScreenParam param, float fadeTime = -1) where TScreen : UIScreen<StackContainer, TScreenParam>
         {
-            container.Open<TScreen, TScreenParam>(param, fadeTime);
+            return container.Open<TScreen, TScreenParam>(param, fadeTime);
         }
 
         public void Close(float fadeTime = -1f)
@@ -20,14 +20,14 @@
 
     public abstract class StackScreen<TParam> : UIScreen<StackContainer, TParam>
     {
-        public void OpenScreen<TScreen>(float fadeTime = -1) where TScreen : UIScreen<StackContainer>
+        public TScreen OpenScreen<TScreen>(float fadeTime = -1) where TScreen : UIScreen<StackContainer>
         {
-            container.Open<TScreen>(fadeTime);
+            return container.Open<TScreen>(fadeTime);
         }
         
-        public void OpenScreen<TScreen, TScreenParam>(TScreenParam param, float fadeTime = -1) where TScreen : UIScreen<StackContainer, TScreenParam>
+        public TScreen OpenScreen<TScreen, TScreenParam>(TScreenParam param, float fadeTime = -1) where TScreen : UIScreen<StackContainer, TScreenParam>
         {
-            container.Open<TScreen, TScreenParam>(param, fadeTime);
+            return container.Open<TScreen, TScreenParam>(param, fadeTime);
         }
 
         public void Close(float fadeTime = -1f)
